@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webboardin | Web Design & Digital Growth in Hyderabad</title>
+    <meta name="description" content="Webboardin builds high-performance websites and manages your digital presence. Starting at ₹4,999. Web Design, GBP Management, and WhatsApp Marketing in Hyderabad.">
+    <meta name="keywords" content="web design hyderabad, gbp management, whatsapp marketing, business growth, webboardin">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://webboardin.com/">
+    <meta property="og:title" content="Webboardin | Your Business Online. Growing.">
+    <meta property="og:description" content="Professional web and digital solutions tailored for businesses. Get a high-impact website starting at ₹4,999.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://webboardin.com/">
+    <meta property="twitter:title" content="Webboardin | Your Business Online. Growing.">
+    <meta property="twitter:description" content="Professional web and digital solutions tailored for businesses. Get a high-impact website starting at ₹4,999.">
+    <meta property="twitter:image" content="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200">
+
+    
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:;">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.cdnfonts.com/css/clash-display" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#080808',
+                        card: '#0f0f0f',
+                        'card-border': '#1a1a1a',
+                        accent: '#00E87A',
+                        primary: '#F0F0F0',
+                        muted: '#666666',
+                    },
+                    fontFamily: {
+                        clash: ['Clash Display', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Security & Anti-Copying */
+        * {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        input, textarea {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .marquee-content {
+            display: flex;
+            animation: marquee 30s linear infinite;
+        }
+
+        .custom-cursor {
+            width: 10px;
+            height: 10px;
+            background: #00E87A;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s, background 0.3s, border 0.3s;
+        }
+
+        .custom-cursor.expand {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 2px solid #00E87A;
+        }
+
+        /* Scroll Reveal Base */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Staggered Children */
+        .reveal-child {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-child.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Timeline Animations */
+        .timeline-step {
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .timeline-step.left { transform: translateX(-50px); }
+        .timeline-step.right { transform: translateX(50px); }
+        .timeline-step.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #00E87A;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .sheen {
+            position: relative;
+            overflow: hidden;
+        }
+        .sheen::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(0, 232, 122, 0.1), transparent);
+            transform: skewX(-25deg);
+            transition: 0.75s;
+        }
+        .sheen:hover::after {
+            left: 150%;
+        }
+
+        .bg-glow {
+            background: radial-gradient(circle at center, rgba(0, 232, 122, 0.15) 0%, transparent 70%);
+        }
+
+        #timeline-progress-bar {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 2px;
+            height: 0;
+            background: #00E87A;
+            transform: translateX(-50%);
+            transition: height 0.1s linear;
+        }
+
+        .dot-pulse.active {
+            animation: pulse-green 1s ease-out;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(0, 232, 122, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 232, 122, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 232, 122, 0); }
+        }
+
+        .portfolio-card img {
+            transition: transform 0.5s ease;
+        }
+        .portfolio-card:hover img {
+            transform: scale(1.1);
+        }
+        .portfolio-overlay {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .portfolio-card:hover .portfolio-overlay {
+            opacity: 1;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-animation {
+            to { transform: scale(4); opacity: 0; }
+        }
+
+        /* Card Scale/Shadow on Hover */
+        .card-hover:hover {
+            border-color: rgba(0, 232, 122, 0.4);
+            box-shadow: 0 20px 40px -20px rgba(0, 232, 122, 0.2);
+        }
+
+        /* FAQ Styling */
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding-bottom: 2rem;
+            opacity: 1;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Floating WhatsApp */
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+    </style>
+</head>
+<body class="bg-background text-primary font-inter selection:bg-accent selection:text-background overflow-x-hidden">
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="custom-cursor hidden md:block"></div>
+
+    <!-- Floating WhatsApp -->
+    <a href="https://wa.me/918978913475?text=Hi, I have a quick question!" target="_blank" class="whatsapp-float w-14 h-14 bg-accent rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform md:hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#080808" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 1 1-7.6-7.6 8.38 8.38 0 0 1 3.8.9L22 2l-1.5 6.5Z"></path></svg>
+    </a>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 py-6 px-6 md:px-12 flex justify-between items-center bg-transparent">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-accent rounded-sm flex items-center justify-center font-clash font-bold text-background text-lg">W</div>
+            <span class="font-clash text-xl font-bold tracking-tight">Webboardin.</span>
+        </div>
+        
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium uppercase tracking-widest text-muted">
+            <a href="#services" class="nav-link hover:text-primary transition-colors">Services</a>
+            <a href="#portfolio" class="nav-link hover:text-primary transition-colors">Portfolio</a>
+            <a href="#process" class="nav-link hover:text-primary transition-colors">Process</a>
+            <a href="#pricing" class="nav-link hover:text-primary transition-colors">Pricing</a>
+            <a href="terms.html" class="nav-link hover:text-primary transition-colors">Terms</a>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <a href="https://wa.me/918978913475" target="_blank" class="p-2 hover:text-accent transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </a>
+            <a href="https://wa.me/918978913475" target="_blank" class="p-2 hover:text-accent transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen pt-32 pb-20 px-6 md:px-12 flex flex-col items-center justify-center text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-glow -z-10 animate-pulse-slow"></div>
+        
+        <div class="max-w-5xl">
+            <h1 class="text-6xl md:text-8xl lg:text-[120px] font-clash leading-[0.9] tracking-tighter uppercase mb-8">
+                <div class="hero-line block overflow-hidden">YOUR BUSINESS.</div>
+                <div class="hero-line block overflow-hidden text-accent">ONLINE.</div>
+                <div class="hero-line block overflow-hidden">GROWING.</div>
+            </h1>
+            
+            <p id="hero-subtext" class="text-muted text-lg md:text-xl max-w-2xl mx-auto mb-12 opacity-0">
+                We build websites and manage your online presence — so you can focus on running your business.
+            </p>
+            
+            <div id="hero-btns" class="flex flex-col md:flex-row gap-4 justify-center opacity-0">
+                <a href="https://wa.me/918978913475?text=Hi, I'm interested in a Free Audit for my business." target="_blank" class="bg-accent text-background font-clash font-bold px-8 py-4 rounded-sm hover:scale-105 transition-transform uppercase tracking-wider relative overflow-hidden ripple-btn">
+                    Get a Free Audit
+                </a>
+                <a href="#portfolio" class="border border-card-border bg-card/50 backdrop-blur-sm px-8 py-4 rounded-sm font-clash font-bold hover:bg-card transition-colors uppercase tracking-wider">
+                    My Portfolio
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="border-y border-card-border bg-card/30 py-6 overflow-hidden marquee-container">
+        <div class="marquee-content flex gap-12 whitespace-nowrap">
+            <div class="flex gap-12 items-center uppercase font-clash font-bold tracking-[0.2em] text-muted text-sm px-6">
+                <span>Web Development</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>WhatsApp MKT</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>Branding</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>SEO Optimisation</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>UI Design</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>Web Design</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+            </div>
+            <div class="flex gap-12 items-center uppercase font-clash font-bold tracking-[0.2em] text-muted text-sm px-6">
+                <span>Web Development</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>WhatsApp MKT</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>Branding</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>SEO Optimisation</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>UI Design</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+                <span>Web Design</span> <div class="w-2 h-2 bg-accent rounded-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <section class="py-24 px-6 md:px-12 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-12 text-center reveal-container">
+        <div class="reveal-child">
+            <h3 class="text-5xl md:text-6xl text-accent font-clash mb-2 font-bold stat-number" data-target="4999" data-prefix="₹">₹0</h3>
+            <p class="text-muted text-xs uppercase tracking-[0.2em] font-medium">Starting Price</p>
+        </div>
+        <div class="reveal-child">
+            <h3 class="text-5xl md:text-6xl text-accent font-clash mb-2 font-bold stat-number" data-target="7" data-suffix=" Days">0 Days</h3>
+            <p class="text-muted text-xs uppercase tracking-[0.2em] font-medium">Project Turnaround</p>
+        </div>
+        <div class="reveal-child">
+            <h3 class="text-5xl md:text-6xl text-accent font-clash mb-2 font-bold stat-number" data-target="100" data-suffix="%">0%</h3>
+            <p class="text-muted text-xs uppercase tracking-[0.2em] font-medium">Customer Satisfaction</p>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-32 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="mb-16 reveal">
+            <span class="text-accent font-clash text-xs uppercase tracking-widest font-bold block mb-2">The T-7 Engine</span>
+            <h2 class="text-4xl md:text-6xl uppercase tracking-tighter">Choose Your Engine.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 reveal-container">
+            <!-- Basic Website -->
+            <div class="bg-card border border-card-border p-8 rounded-sm sheen card-hover flex flex-col items-start reveal-child transition-all duration-300">
+                <span class="text-muted text-[10px] uppercase tracking-widest mb-4">Tier 01</span>
+                <h3 class="text-2xl mb-1">Basic Website</h3>
+                <div class="flex flex-col mb-6">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-3xl font-clash font-bold text-accent">₹4,999</span>
+                        <span class="text-muted text-xs">/ one-time</span>
+                    </div>
+                    <span class="text-accent/80 text-[10px] uppercase font-bold tracking-wider mt-1">Monthly maintenance ₹1,000/-</span>
+                </div>
+                <ul class="space-y-3 mb-8 flex-grow">
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> 5 Pages
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Mobile-First Design
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> WhatsApp Button
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Contact Form
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Google Maps Embed
+                    </li>
+                </ul>
+                <a href="https://wa.me/918978913475?text=Hi, I want to select the Basic Website plan (₹4,999)." target="_blank" class="w-full py-4 border border-card-border text-xs text-center uppercase font-bold tracking-widest hover:bg-primary hover:text-background transition-colors ripple-btn">Select Plan</a>
+                <p class="w-full text-center mt-3 text-[10px] text-[#444444]">By selecting, you agree to our <a href="terms.html" class="text-accent underline">Terms & Conditions</a></p>
+            </div>
+
+            <!-- Premium Website -->
+            <div class="bg-card border border-card-border p-8 rounded-sm sheen card-hover flex flex-col items-start reveal-child relative overflow-hidden transition-all duration-300">
+                <div class="absolute top-4 right-4 bg-accent/20 text-accent text-[8px] uppercase font-bold px-2 py-1 rounded-sm border border-accent/30">Popular</div>
+                <span class="text-muted text-[10px] uppercase tracking-widest mb-4">Tier 02</span>
+                <h3 class="text-2xl mb-1">Premium Website</h3>
+                <div class="flex flex-col mb-6">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-3xl font-clash font-bold text-accent">₹9,999</span>
+                        <span class="text-muted text-xs">/ one-time</span>
+                    </div>
+                    <span class="text-accent/80 text-[10px] uppercase font-bold tracking-wider mt-1">Monthly maintenance ₹1,000/-</span>
+                </div>
+                <ul class="space-y-3 mb-8 flex-grow">
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Custom Design
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Animations
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Gallery
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Testimonials
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> GSC & Analytics
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Priority Support
+                    </li>
+                </ul>
+                <a href="https://wa.me/918978913475?text=Hi, I want to select the Premium Website plan (₹9,999)." target="_blank" class="w-full py-4 bg-accent text-background text-center text-xs uppercase font-bold tracking-widest hover:scale-105 transition-transform ripple-btn">Select Plan</a>
+                <p class="w-full text-center mt-3 text-[10px] text-[#444444]">By selecting, you agree to our <a href="terms.html" class="text-accent underline">Terms & Conditions</a></p>
+            </div>
+
+            <!-- GBP Management -->
+            <div class="bg-card border border-card-border p-8 rounded-sm sheen card-hover flex flex-col items-start reveal-child transition-all duration-300">
+                <div class="absolute top-4 right-4 bg-accent/20 text-accent text-[8px] uppercase font-bold px-2 py-1 rounded-sm border border-accent/30 whitespace-nowrap">Active Mgmt</div>
+                <span class="text-muted text-[10px] uppercase tracking-widest mb-4">Tier 03</span>
+                <h3 class="text-2xl mb-1">GBP Management</h3>
+                <div class="flex flex-col mb-6">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-3xl font-clash font-bold text-accent">₹1,999</span>
+                        <span class="text-muted text-xs">/ month</span>
+                    </div>
+                </div>
+                <ul class="space-y-3 mb-8 flex-grow">
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Profile Setup
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Regular Posts
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Photo Updates
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Review Responses
+                    </li>
+                    <li class="flex items-center gap-2 text-sm text-muted">
+                        <div class="w-1.5 h-1.5 bg-accent rounded-full"></div> Q&A Management
+                    </li>
+                </ul>
+                <a href="https://wa.me/918978913475?text=Hi, I want to select the GBP Management plan (₹1,999/mo)." target="_blank" class="w-full py-4 border border-card-border text-xs text-center uppercase font-bold tracking-widest hover:bg-primary hover:text-background transition-colors ripple-btn">Select Plan</a>
+                <p class="w-full text-center mt-3 text-[10px] text-[#444444]">By selecting, you agree to our <a href="terms.html" class="text-accent underline">Terms & Conditions</a></p>
+            </div>
+        </div>
+
+        <!-- WhatsApp MKT Section -->
+        <div class="bg-card border border-card-border p-10 rounded-sm sheen card-hover reveal mb-12 relative overflow-hidden transition-all duration-300">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <h3 class="text-3xl flex items-center gap-4">WhatsApp MKT <span class="bg-accent/20 text-accent text-[10px] uppercase font-bold px-2 py-1 rounded-sm border border-accent/30">Coming Soon</span></h3>
+                    <div class="flex items-baseline gap-1 mt-2 mb-4">
+                        <span class="text-2xl font-clash font-bold text-accent">₹3,999</span>
+                        <span class="text-muted text-xs">/month (flat fee)</span>
+                    </div>
+                    <p class="text-muted max-w-2xl text-sm leading-relaxed">
+                        You use your own WhatsApp Business account and pay the platform directly per message. We charge a flat ₹3,999/month to handle everything — campaign planning, copywriting, segmentation, scheduling, and reporting. No markup on messages from us.
+                    </p>
+                </div>
+                <div class="text-right">
+                    <span class="text-muted text-[10px] uppercase font-mono">/WHATSAPP.API/</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Project Form -->
+        <div id="custom-project" class="bg-card border border-card-border p-10 rounded-sm reveal">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-3xl mb-4">Custom Project</h3>
+                    <p class="text-muted text-sm leading-relaxed">
+                        Need something beyond a standard website? Booking systems, portals, multi-location setups — we build robust, scalable solutions tailored to your business requirements.
+                    </p>
+                    <a href="https://wa.me/918978913475" target="_blank" class="inline-flex items-center gap-2 mt-8 text-accent font-clash font-bold uppercase tracking-wider hover:gap-4 transition-all">
+                        Chat on Whatsapp <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </a>
+                </div>
+                <form id="whatsapp-form" class="space-y-4">
+                    <input type="text" id="form-name" placeholder="Name" class="w-full bg-background border border-card-border p-4 outline-none focus:border-accent transition-colors" required>
+                    <input type="tel" id="form-phone" placeholder="WhatsApp Number" class="w-full bg-background border border-card-border p-4 outline-none focus:border-accent transition-colors" required>
+                    <textarea id="form-requirement" placeholder="Requirement" rows="3" class="w-full bg-background border border-card-border p-4 outline-none focus:border-accent transition-colors resize-none" required></textarea>
+                    <p class="text-[10px] text-[#444444] mb-2 text-center">By submitting, you agree to our <a href="terms.html" class="text-accent underline">Terms & Conditions</a></p>
+                    <button type="submit" class="w-full py-4 bg-primary text-background font-clash font-bold uppercase tracking-widest hover:bg-accent transition-colors ripple-btn">Send Inquiry</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-32 bg-background/50">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <span class="text-accent font-clash text-xs uppercase tracking-widest font-bold block mb-2">View Portfolio</span>
+                    <h2 class="text-4xl md:text-6xl uppercase tracking-tighter">Selected Works.</h2>
+                </div>
+                <p class="text-muted text-sm max-w-[280px] mt-6 md:mt-0">
+                    A number of high-impact digital experiences delivered across the globe.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 reveal-container">
+                <a href="https://wa.me/918978913475?text=Hi, I'm interested in a project like Dumbbell Den." target="_blank" class="portfolio-card group cursor-pointer reveal-child block">
+                    <div class="relative overflow-hidden aspect-[16/10] bg-card border border-card-border rounded-sm">
+                        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1200" alt="Dumbbell Den" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                        <div class="portfolio-overlay absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center">
+                            <span class="border border-accent text-accent px-6 py-2 uppercase font-clash font-bold text-sm transform translate-y-4 group-hover:translate-y-0 transition-transform">View Site</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-start">
+                        <div>
+                            <h4 class="text-xl">Dumbbell Den</h4>
+                            <p class="text-muted text-xs">Fitness Center, Gowlidody, Hyderabad</p>
+                        </div>
+                        <span class="text-accent text-[10px] uppercase font-bold tracking-widest group-hover:underline">Visit Site -></span>
+                    </div>
+                </a>
+
+                <a href="https://wa.me/918978913475?text=Hi, I'm interested in a project like Body Bold Fitness." target="_blank" class="portfolio-card group cursor-pointer reveal-child block">
+                    <div class="relative overflow-hidden aspect-[16/10] bg-card border border-card-border rounded-sm">
+                        <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&q=80&w=1200" alt="Body Bold Fitness" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" loading="lazy">
+                        <div class="portfolio-overlay absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center">
+                            <span class="border border-accent text-accent px-6 py-2 uppercase font-clash font-bold text-sm transform translate-y-4 group-hover:translate-y-0 transition-transform">View Site</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-start">
+                        <div>
+                            <h4 class="text-xl">Body Bold Fitness</h4>
+                            <p class="text-muted text-xs">Gym, Gowlidody, Hyderabad</p>
+                        </div>
+                        <span class="text-accent text-[10px] uppercase font-bold tracking-widest group-hover:underline">Visit Site -></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-32 px-6 md:px-12 max-w-4xl mx-auto">
+        <div class="mb-16 reveal">
+            <span class="text-accent font-clash text-xs uppercase tracking-widest font-bold block mb-2">Internal.Help</span>
+            <h2 class="text-4xl md:text-6xl uppercase tracking-tighter">Common Inquiries.</h2>
+        </div>
+
+        <div class="reveal-container space-y-4">
+            <div class="faq-item group border-b border-card-border reveal-child">
+                <button class="w-full py-8 flex justify-between items-center text-left hover:text-accent transition-colors faq-trigger">
+                    <span class="text-xl md:text-2xl font-clash uppercase">How long does a website take to build?</span>
+                    <div class="faq-icon w-8 h-8 rounded-full border border-card-border flex items-center justify-center transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                </button>
+                <div class="faq-answer text-muted text-sm md:text-md leading-relaxed pr-12">
+                    Our standard turnaround time is 7 working days for most projects. This ensures high-quality engineering and performance optimization without compromising on speed.
+                </div>
+            </div>
+
+            <div class="faq-item group border-b border-card-border reveal-child">
+                <button class="w-full py-8 flex justify-between items-center text-left hover:text-accent transition-colors faq-trigger">
+                    <span class="text-xl md:text-2xl font-clash uppercase">Is there a recurring fee?</span>
+                    <div class="faq-icon w-8 h-8 rounded-full border border-card-border flex items-center justify-center transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                </button>
+                <div class="faq-answer text-muted text-sm md:text-md leading-relaxed pr-12">
+                    We charge a transparent ₹1,000/month Monthly Care Plan that covers hosting assistance, speed monitoring, minor updates, and technical security so you never have to worry about your site going down.
+                </div>
+            </div>
+
+            <div class="faq-item group border-b border-card-border reveal-child">
+                <button class="w-full py-8 flex justify-between items-center text-left hover:text-accent transition-colors faq-trigger">
+                    <span class="text-xl md:text-2xl font-clash uppercase">Do you handle domain and hosting?</span>
+                    <div class="faq-icon w-8 h-8 rounded-full border border-card-border flex items-center justify-center transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                </button>
+                <div class="faq-answer text-muted text-sm md:text-md leading-relaxed pr-12">
+                    Yes, we assist you in purchasing the domain in your own name for full ownership and set up high-performance hosting at no extra labor cost. 
+                </div>
+            </div>
+
+            <div class="faq-item group border-b border-card-border reveal-child">
+                <button class="w-full py-8 flex justify-between items-center text-left hover:text-accent transition-colors faq-trigger">
+                    <span class="text-xl md:text-2xl font-clash uppercase">Can I update my website later?</span>
+                    <div class="faq-icon w-8 h-8 rounded-full border border-card-border flex items-center justify-center transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </div>
+                </button>
+                <div class="faq-answer text-muted text-sm md:text-md leading-relaxed pr-12">
+                    Absolutely. Minor updates are included in the Care Plan. For major redesigns or new feature developments, we provide discounted rates for our long-term partners.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section -->
+    <section id="process" class="py-32 px-6 md:px-12 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-24 reveal">
+                <span class="text-accent font-clash text-xs uppercase tracking-widest font-bold block mb-2">Workflow</span>
+                <h2 class="text-4xl md:text-6xl uppercase tracking-tighter">The Blueprint.</h2>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto pl-8 md:pl-0">
+                <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-[2px] bg-card-border transform -translate-x-1/2 overflow-hidden">
+                    <div id="timeline-progress-bar"></div>
+                </div>
+
+                <!-- Step 01 -->
+                <div class="relative mb-24 md:flex items-center justify-between w-full timeline-step left">
+                    <div class="md:w-5/12 text-left md:text-right">
+                        <div class="text-accent font-clash text-5xl md:text-7xl font-bold opacity-20 mb-2">01</div>
+                        <h3 class="text-2xl mb-4">Discovery & Strategy</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            Deep dive into your business model. Analyze competitors, define personas, and establish requirements for a solid foundation.
+                        </p>
+                    </div>
+                    <div class="hidden md:flex absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-background border-2 border-card-border rounded-full z-10 dot-pulse"></div>
+                    <div class="md:w-5/12"></div>
+                </div>
+
+                <!-- Step 02 -->
+                <div class="relative mb-24 md:flex items-center justify-between w-full flex-row-reverse timeline-step right">
+                    <div class="md:w-5/12 text-left">
+                        <div class="text-accent font-clash text-5xl md:text-7xl font-bold opacity-20 mb-2">02</div>
+                        <h3 class="text-2xl mb-4">Design & Prototyping</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            High-fidelity interface mockups. Focus on seamless navigation and brand awareness before coding it live.
+                        </p>
+                    </div>
+                    <div class="hidden md:flex absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-background border-2 border-card-border rounded-full z-10 dot-pulse"></div>
+                    <div class="md:w-5/12"></div>
+                </div>
+
+                <!-- Step 03 -->
+                <div class="relative md:flex items-center justify-between w-full timeline-step left">
+                    <div class="md:w-5/12 text-left md:text-right">
+                        <div class="text-accent font-clash text-5xl md:text-7xl font-bold opacity-20 mb-2">03</div>
+                        <h3 class="text-2xl mb-4">Engineering & Launch</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            Sleek, performance code. Optimize for speed and SEO, ensuring your launch makes a significant market impact.
+                        </p>
+                    </div>
+                    <div class="hidden md:flex absolute left-1/2 transform -translate-x-1/2 w-4 h-4 bg-background border-2 border-card-border rounded-full z-10 dot-pulse"></div>
+                    <div class="md:w-5/12"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="py-32 px-6 md:px-12 flex flex-col items-center justify-center text-center relative overflow-hidden bg-card/30 border-y border-card-border">
+        <div class="absolute inset-0 bg-glow -z-10 animate-pulse-slow"></div>
+        <div class="max-w-3xl reveal">
+            <h2 class="text-4xl md:text-7xl font-clash uppercase tracking-tighter mb-12">
+                Ready to get your business online?
+            </h2>
+            <a href="https://wa.me/918978913475?text=Hi, I'm ready to get my business online! Can we discuss a project?" target="_blank" class="inline-block bg-accent text-background font-clash font-bold px-12 py-5 rounded-full hover:scale-105 transition-transform uppercase tracking-wider ripple-btn shadow-[0_0_20px_rgba(0,232,122,0.3)]">
+                Start on WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-6 md:px-12 border-t border-card-border bg-background">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between gap-12">
+                <div class="max-w-xs">
+                    <div class="flex items-center gap-2 mb-6 cursor-pointer" onclick="window.scrollTo(0,0)">
+                        <div class="w-6 h-6 bg-accent rounded-sm flex items-center justify-center font-clash font-bold text-background text-sm">W</div>
+                        <span class="font-clash text-lg font-bold tracking-tight">Webboardin.</span>
+                    </div>
+                    <p class="text-muted text-xs leading-relaxed">
+                        Professional Web & Digital Solutions tailored for businesses. High impact from Hyderabad.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-16 md:gap-32">
+                    <div>
+                        <h5 class="text-[10px] uppercase tracking-widest text-muted mb-6">Explore</h5>
+                        <ul class="space-y-4 text-xs font-medium uppercase tracking-wider">
+                            <li><a href="#services" class="hover:text-accent transition-colors">Services</a></li>
+                            <li><a href="#portfolio" class="hover:text-accent transition-colors">Portfolio</a></li>
+                            <li><a href="#process" class="hover:text-accent transition-colors">Process</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h5 class="text-[10px] uppercase tracking-widest text-muted mb-6">Links</h5>
+                        <ul class="space-y-4 text-xs font-medium uppercase tracking-wider">
+                            <li><a href="terms.html" class="hover:text-accent transition-colors">Terms & Conditions</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-20 pt-8 border-t border-card-border flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-[10px] text-muted uppercase tracking-widest">© 2024 WEBBOARDIN. BUILT IN HYDERABAD.</p>
+                <div class="flex gap-4">
+                    <a href="https://wa.me/918978913475" target="_blank" class="w-8 h-8 rounded-full border border-card-border flex items-center justify-center hover:bg-accent hover:text-background transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    <a href="https://wa.me/918978913475" target="_blank" class="w-8 h-8 rounded-full border border-card-border flex items-center justify-center hover:bg-accent hover:text-background transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('custom-cursor');
+        let cursorX = 0, cursorY = 0;
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursor.style.left = `${cursorX}px`;
+            cursor.style.top = `${cursorY}px`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor Hover Effects
+        const interactiveElements = document.querySelectorAll('a, button, input, textarea, .portfolio-card, form button, .cursor-pointer');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+        });
+
+        // Hero Mask Animation
+        window.addEventListener('DOMContentLoaded', () => {
+            const lines = document.querySelectorAll('.hero-line');
+            lines.forEach((line, index) => {
+                const text = line.innerText;
+                line.innerHTML = `<span class="inline-block transform translate-y-full opacity-0 transition-all duration-[1000ms] cubic-bezier(0.22, 1, 0.36, 1)">${text}</span>`;
+                setTimeout(() => {
+                    const span = line.querySelector('span');
+                    span.style.transform = 'translateY(0)';
+                    span.style.opacity = '1';
+                }, 150 * index + 400);
+            });
+
+            setTimeout(() => {
+                const subtext = document.getElementById('hero-subtext');
+                subtext.style.opacity = '1';
+                subtext.style.transition = 'opacity 1s ease';
+                
+                const btns = document.getElementById('hero-btns');
+                btns.style.opacity = '1';
+                btns.style.transition = 'opacity 1s ease';
+            }, 1000);
+        });
+
+        // Scroll Reveal
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    el.classList.add('active');
+                    
+                    if (el.querySelector('.stat-number')) animateStats(el);
+                    
+                    if (el.classList.contains('timeline-step')) {
+                        const dot = el.querySelector('.dot-pulse');
+                        if (dot) dot.classList.add('active');
+                    }
+
+                    const children = el.querySelectorAll('.reveal-child');
+                    children.forEach((child, i) => {
+                        setTimeout(() => {
+                            child.classList.add('active');
+                        }, i * 150);
+                    });
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal, .timeline-step, .reveal-container').forEach(el => revealObserver.observe(el));
+
+        // Stats Counter
+        function animateStats(container) {
+            const stats = container.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                if (stat.classList.contains('counted')) return;
+                stat.classList.add('counted');
+                
+                const target = parseInt(stat.getAttribute('data-target'));
+                const prefix = stat.getAttribute('data-prefix') || '';
+                const suffix = stat.getAttribute('data-suffix') || '';
+                
+                let duration = (target === 4999 || target === 100) ? 1500 : 1000;
+                let startTime = null;
+
+                function count(currentTime) {
+                    if (!startTime) startTime = currentTime;
+                    const progress = Math.min((currentTime - startTime) / duration, 1);
+                    const easedProgress = 1 - Math.pow(1 - progress, 4);
+                    const currentVal = Math.floor(easedProgress * target);
+                    stat.innerText = `${prefix}${currentVal.toLocaleString()}${suffix}`;
+                    if (progress < 1) requestAnimationFrame(count);
+                    else stat.innerText = `${prefix}${target.toLocaleString()}${suffix}`;
+                }
+                requestAnimationFrame(count);
+            });
+        }
+
+        // Marquee Slow on Hover (25%)
+        const marqueeContent = document.querySelector('.marquee-content');
+        marqueeContent.addEventListener('mouseenter', () => { marqueeContent.style.animationDuration = '120s'; });
+        marqueeContent.addEventListener('mouseleave', () => { marqueeContent.style.animationDuration = '30s'; });
+
+        // Nav Scroll & Timeline Drawing
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            const scrolled = window.scrollY;
+            
+            if (scrolled > 100) {
+                nav.classList.add('bg-[#080808]/90', 'backdrop-blur-xl', 'py-4', 'border-b', 'border-[#1a1a1a]');
+                nav.classList.remove('bg-transparent', 'py-6');
+            } else {
+                nav.classList.remove('bg-[#080808]/90', 'backdrop-blur-xl', 'py-4', 'border-b', 'border-[#1a1a1a]');
+                nav.classList.add('bg-transparent', 'py-6');
+            }
+
+            const processSection = document.getElementById('process');
+            const timelineRect = processSection.getBoundingClientRect();
+            const winH = window.innerHeight;
+            if (timelineRect.top < winH) {
+                const totalH = timelineRect.height;
+                const visiblePart = winH - timelineRect.top;
+                const progress = Math.max(0, Math.min(1, visiblePart / (totalH * 0.8)));
+                document.getElementById('timeline-progress-bar').style.height = `${progress * 100}%`;
+            }
+
+            const sections = ['services', 'portfolio', 'process'];
+            let current = '';
+            sections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    const rect = section.getBoundingClientRect();
+                    if (rect.top <= 200) current = id;
+                }
+            });
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-accent');
+                if (link.getAttribute('href').includes(current)) link.classList.add('text-accent');
+            });
+        });
+
+        // Form Submit with Sanitization
+        document.getElementById('whatsapp-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const sanitize = (str) => str.replace(/[<>\"\'\&]/g, '').trim();
+            const name = sanitize(document.getElementById('form-name').value);
+            const phone = sanitize(document.getElementById('form-phone').value);
+            const requirement = sanitize(document.getElementById('form-requirement').value);
+            
+            if (!name || !phone || !requirement) return;
+
+            const message = `Name: ${name}\nPhone: ${phone}\nRequirement: ${requirement}`;
+            window.open(`https://wa.me/918978913475?text=${encodeURIComponent(message)}`, '_blank');
+        });
+
+        // Ripple
+        document.querySelectorAll('.ripple-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Security: Disable Right Click & Inspect Tools
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.onkeydown = (e) => {
+            if (
+                e.keyCode === 123 || // F12
+                (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || // Ctrl+Shift+I/J
+                (e.ctrlKey && e.keyCode === 85) // Ctrl+U (View Source)
+            ) {
+                return false;
+            }
+        };
+
+        // Prevent iFraming
+        if (window.top !== window.self) {
+            window.top.location = window.self.location;
+        }
+
+        // FAQ Toggle
+        document.querySelectorAll('.faq-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const item = trigger.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+    </script>
+</body>
+</html>

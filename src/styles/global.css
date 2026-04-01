@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --arcade-bg: #080810;
+  --arcade-surface: #12121f;
+  --arcade-border: #1e1e35;
+  --arcade-red: #ff2d55;
+  --arcade-cyan: #00f0ff;
+  --arcade-yellow: #ffcc00;
+  --arcade-green: #00ff88;
+  --arcade-purple: #9b5de5;
+}
+
+body {
+  @apply bg-[#080810] text-white;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Scanline effect */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.05) 2px,
+    rgba(0, 0, 0, 0.05) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@layer utilities {
+  .glow-red {
+    box-shadow: 0 0 20px rgba(255, 45, 85, 0.5);
+  }
+  .glow-cyan {
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+  }
+  .glow-yellow {
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+  }
+  .glow-green {
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+  }
+  .font-display {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .font-mono {
+    font-family: 'DM Mono', monospace;
+  }
+  .animate-pulse-fast {
+    animation: pulse 0.5s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
