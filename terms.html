@@ -30,6 +30,7 @@
                         accent: '#00E87A',
                         primary: '#F0F0F0',
                         muted: '#666666',
+                        'dark-section': '#000000',
                     },
                     fontFamily: {
                         clash: ['Clash Display', 'sans-serif'],
@@ -95,10 +96,10 @@
         }
 
         .clause-title {
-            color: white;
+            color: #F0F0F0;
             font-family: 'Clash Display', sans-serif;
             font-weight: 700;
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             margin-top: 2rem;
             margin-bottom: 0.5rem;
             text-transform: uppercase;
@@ -117,44 +118,40 @@
     <div id="custom-cursor" class="custom-cursor hidden md:block"></div>
 
     <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 py-6 px-6 md:px-12 flex justify-between items-center bg-[#080808]/90 backdrop-blur-xl border-b border-[#1a1a1a]">
-        <a href="index.html" class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-accent rounded-sm flex items-center justify-center font-clash font-bold text-background text-lg">W</div>
-            <span class="font-clash text-xl font-bold tracking-tight">Webboardin.</span>
-        </a>
-        
-        <div class="hidden md:flex items-center gap-8 text-sm font-medium uppercase tracking-widest text-muted">
-            <a href="index.html#services" class="nav-link hover:text-primary transition-colors">Services</a>
-            <a href="index.html#portfolio" class="nav-link hover:text-primary transition-colors">Portfolio</a>
-            <a href="index.html#process" class="nav-link hover:text-primary transition-colors">Process</a>
-            <a href="index.html#pricing" class="nav-link hover:text-primary transition-colors">Pricing</a>
-            <a href="terms.html" class="nav-link hover:text-primary transition-colors">Terms</a>
-        </div>
+    <div class="fixed top-6 left-0 w-full z-50 flex justify-center px-6">
+        <nav id="navbar" class="w-full max-w-4xl bg-card border border-white/10 shadow-lg rounded-full py-4 px-8 flex justify-between items-center transition-all duration-300">
+            <a href="index.html" class="flex items-center gap-2">
+                <span class="font-clash text-2xl font-bold tracking-tight text-accent uppercase">Webboardin.</span>
+            </a>
+            
+            <div class="hidden md:flex items-center gap-8 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                <a href="index.html#services" class="nav-link hover:text-primary transition-colors">Services</a>
+                <a href="index.html#portfolio" class="nav-link hover:text-primary transition-colors">Portfolio</a>
+                <a href="index.html#process" class="nav-link hover:text-primary transition-colors">Process</a>
+                <a href="index.html#pricing" class="nav-link hover:text-primary transition-colors">Pricing</a>
+                <a href="terms.html" class="nav-link hover:text-primary transition-colors">Terms</a>
+            </div>
 
-        <div class="flex items-center gap-4">
-            <a href="https://wa.me/918978913475" target="_blank" class="p-2 hover:text-accent transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </a>
-            <a href="https://wa.me/918978913475" target="_blank" class="p-2 hover:text-accent transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            </a>
-        </div>
-    </nav>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/918978913475" target="_blank" class="bg-accent text-background px-5 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform">Get Started</a>
+            </div>
+        </nav>
+    </div>
 
     <!-- Header Section -->
     <header class="pt-48 pb-20 px-6 md:px-12 text-center relative overflow-hidden">
         <div class="absolute inset-0 bg-glow -z-10"></div>
         <div class="max-w-4xl mx-auto">
-            <span class="text-accent font-clash text-xs uppercase tracking-[0.3em] font-bold block mb-4">Legal</span>
-            <h1 class="text-5xl md:text-7xl font-clash uppercase tracking-tighter mb-6">Service Agreement.</h1>
-            <p class="text-muted text-sm md:text-md uppercase tracking-widest">Last updated: April 2025 &middot; WebBoardin, Hyderabad</p>
+            <span class="text-accent font-bold text-[10px] uppercase tracking-[0.3em] block mb-4">Legal Framework</span>
+            <h1 class="text-5xl md:text-8xl font-clash tracking-tighter mb-6 uppercase text-primary">Service Agreement.</h1>
+            <p class="text-muted text-[10px] uppercase font-bold tracking-[0.2em]">Last updated: April 2025 &middot; WebBoardin Ecosystem</p>
         </div>
     </header>
 
     <!-- Terms Content -->
     <main class="pb-32 px-6 md:px-12">
-        <div class="max-w-[800px] mx-auto terms-content text-[#999999] font-light">
-            <p class="text-white font-medium mb-12 text-lg">This agreement is between WebBoardin and the client for website and digital marketing services. Work begins only after written confirmation and advance payment.</p>
+        <div class="max-w-[800px] mx-auto terms-content text-muted font-normal">
+            <p class="text-primary font-clash uppercase mb-12 text-2xl leading-relaxed">This agreement constitutes the professional framework between WebBoardin and the client. Our collaboration is built on transparency, technical excellence, and mutual respect.</p>
 
             <div class="clause-divider"></div>
 
@@ -316,8 +313,8 @@
             <div class="clause-divider"></div>
 
             <div class="mt-12 text-center">
-                <p class="text-accent font-clash font-bold uppercase tracking-widest text-lg mb-4">WebBoardin &mdash; Based in Hyderabad 🇮🇳</p>
-                <a href="https://wa.me/918978913475" target="_blank" class="text-white hover:text-accent transition-colors">Contact: +91 8978913475</a>
+                <p class="text-accent font-clash font-bold uppercase tracking-widest text-xl mb-4">Webboardin Ecosystem</p>
+                <a href="https://wa.me/918978913475" target="_blank" class="text-primary hover:text-accent transition-colors font-bold uppercase text-[10px] tracking-widest">Connect: +91 8978913475</a>
             </div>
         </div>
     </main>
@@ -328,8 +325,7 @@
             <div class="flex flex-col md:flex-row justify-between gap-12">
                 <div class="max-w-xs">
                     <a href="index.html" class="flex items-center gap-2 mb-6 cursor-pointer">
-                        <div class="w-6 h-6 bg-accent rounded-sm flex items-center justify-center font-clash font-bold text-background text-sm">W</div>
-                        <span class="font-clash text-lg font-bold tracking-tight">Webboardin.</span>
+                        <span class="font-clash text-2xl font-bold tracking-tight text-accent uppercase">Webboardin.</span>
                     </a>
                     <p class="text-muted text-xs leading-relaxed">
                         Professional Web & Digital Solutions tailored for businesses. High impact from Hyderabad.
