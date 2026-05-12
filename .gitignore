@@ -1,9 +1,11 @@
 node_modules
-.env
 dist
-.vscode
-.DS_Store
-*.local
+.env
+.env.local
+.vercel
+*.log
 package-lock.json
-yarn.lock
-pnpm-lock.yaml
+scratch/
+.agent/
+.agents/
+.planning/

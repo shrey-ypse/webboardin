@@ -1,0 +1,180 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useSession } from '../context/SessionContext';
+import { completeSession } from '../lib/sessionManager';
+import { Trophy, Home, RotateCcw, Share2, Sparkles, Star, ChevronRight, Activity, Zap } from 'lucide-react';
+import { toast } from 'react-hot-toast';
+import { cn, calculateAwards } from '../lib/helpers';
+import ShareModal from '../components/ui/ShareModal';
+import { sounds } from '../lib/audio';
+
+const SessionEnd = () => {
+  const navigate = useNavigate();
+  const { session, players, turnsTaken, jokesSeen, resetSession } = useSession();
+  const [awards, setAwards] = useState([]);
+
+  useEffect(() => {
+    if (session?.id) {
+      completeSession(session.id);
+      setAwards(calculateAwards(players));
+      sounds.success();
+    }
+  }, [session, players]);
+
+  const [isShareOpen, setIsShareOpen] = useState(false);
+
+  const handleShare = () => {
+    sounds.tap();
+    setIsShareOpen(true);
+  };
+
+  const handleRestart = () => {
+    sounds.success();
+    resetSession();
+    navigate('/dashboard');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#050507] text-white flex flex-col items-center justify-center p-6 overflow-hidden relative">
+      <div className="noise-overlay" />
+      <div className="fixed inset-0 mesh-gradient opacity-60 pointer-events-none" />
+
+      {/* Cyber Background Glows */}
+      <motion.div 
+        animate={{ 
+          scale: [1, 1.3, 1],
+          opacity: [0.2, 0.4, 0.2]
+        }}
+        transition={{ repeat: Infinity, duration: 6 }}
+        className="absolute top-[10%] w-[800px] h-[800px] bg-cyan-500/5 rounded-full blur-[150px] pointer-events-none" 
+      />
+
+      <main className="max-w-2xl w-full relative z-10 space-y-12">
+        
+        {/* Victory Hero */}
+        <div className="text-center space-y-8">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ type: "spring", damping: 12 }}
+            className="w-32 h-32 bg-white rounded-[40px] mx-auto flex items-center justify-center shadow-[0_20px_60px_rgba(255,255,255,0.2)] border-2 border-cyan-400/20"
+          >
+            <Trophy className="w-16 h-16 text-black" />
+          </motion.div>
+          
+          <div className="space-y-4">
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-7xl md:text-9xl font-black tracking-tighter leading-none"
+            >
+              VIBE <br/> 
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-magenta-500 to-purple-600">MASTERED.</span>
+            </motion.h1>
+            <p className="text-white/20 font-black uppercase tracking-[0.5em] text-[10px]">Operational Success: Session Terminated.</p>
+          </div>
+        </div>
+
+        {/* Stats Bento */}
+        <div className="grid grid-cols-2 gap-4">
+          <StatCard 
+            label="PROTOCOLS_RUN" 
+            value={turnsTaken} 
+            icon={<Activity className="w-5 h-5 text-cyan-400" />}
+            className="col-span-2 md:col-span-1"
+          />
+          <StatCard 
+            label="INSIDE_JOKES" 
+            value={jokesSeen} 
+            icon={<Sparkles className="w-5 h-5 text-magenta-400" />}
+            className="col-span-2 md:col-span-1"
+          />
+          
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="col-span-2 cyber-card rounded-[48px] p-10 space-y-8"
+          >
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-cyan-400" />
+              <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/20">The Survivors</h3>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              {awards.map((p, i) => (
+                <div key={i} className="flex items-center gap-4 bg-white/[0.03] border border-white/[0.08] px-6 py-4 rounded-[24px] group hover:border-cyan-500/30 transition-all">
+                  <span className="text-3xl group-hover:scale-110 transition-transform">{p.avatar_emoji}</span>
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-widest text-white">{p.name}</p>
+                    <p className="text-[8px] font-black text-cyan-400 uppercase tracking-widest mt-1">{p.award.title}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </main>
+
+      <footer className="fixed bottom-0 left-0 right-0 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-[#050507] via-[#050507] to-transparent z-50">
+        <div className="max-w-xl mx-auto space-y-4">
+          <button 
+            onClick={handleShare}
+            className="w-full h-20 bg-white text-black rounded-[32px] font-black text-lg flex items-center justify-center gap-4 shadow-[0_20px_50px_rgba(255,255,255,0.1)] transition-all hover:scale-[1.02] active:scale-95 uppercase tracking-widest"
+          >
+            <Share2 className="w-6 h-6" /> SHARE_WRAPPED
+          </button>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <button 
+              onClick={handleRestart}
+              className="h-16 cyber-card rounded-2xl font-black text-[9px] uppercase tracking-[0.4em] flex items-center justify-center gap-3 hover:bg-white/[0.05] transition-all"
+            >
+              <RotateCcw className="w-4 h-4 text-cyan-400" /> Re-Sync
+            </button>
+            <button 
+              onClick={() => {
+                resetSession();
+                navigate('/dashboard');
+              }}
+              className="h-16 cyber-card rounded-2xl font-black text-[9px] uppercase tracking-[0.4em] flex items-center justify-center gap-3 hover:bg-white/[0.05] transition-all"
+            >
+              <Home className="w-4 h-4 text-magenta-400" /> Dashboard
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <ShareModal 
+        isOpen={isShareOpen}
+        onClose={() => setIsShareOpen(false)}
+        stats={{
+          turnsTaken,
+          jokesSeen,
+          intensity: session?.intensity || 'Chill'
+        }}
+        players={players}
+      />
+    </div>
+  );
+};
+
+function StatCard({ label, value, icon, className }) {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn("cyber-card rounded-[48px] p-10 flex flex-col justify-between min-h-[180px]", className)}
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/20">{label}</span>
+        <div className="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center border border-white/5">
+          {icon}
+        </div>
+      </div>
+      <div className="text-7xl font-black tracking-tighter text-white">{value}</div>
+    </motion.div>
+  );
+}
+
+export default SessionEnd;
