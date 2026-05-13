@@ -34,7 +34,7 @@ const games = [
 const presets = [
   { id: 'quick', name: 'Quick Game ⚡', rounds: 3, games: ['truth_or_dare', 'would_you_rather'] },
   { id: 'arcade', name: 'Arcade Night 🎮', rounds: 5, games: ['truth_or_dare', 'never_have_i_ever', 'would_you_rather', 'roast_roulette', 'confession_box', 'most_likely_to'] },
-  { id: 'chaos', name: 'Chaos Mode 😈', rounds: 7, games: ['truth_or_dare', 'never_have_i_ever', 'would_you_rather', 'roast_roulette', 'confession_box', 'most_likely_to'], premium: true }
+  { id: 'chaos', name: 'Chaos Mode 😈', rounds: 7, games: ['truth_or_dare', 'never_have_i_ever', 'would_you_rather', 'roast_roulette', 'confession_box', 'most_likely_to'], premium: false }
 ];
 
 const PlaylistBuilder = () => {
@@ -98,6 +98,19 @@ const PlaylistBuilder = () => {
       <div className="fixed inset-0 mesh-gradient opacity-40 pointer-events-none" />
 
       <header className="py-8 flex flex-col relative z-10">
+        <div className="flex items-center justify-between mb-8">
+          <button 
+            onClick={() => navigate(-1)}
+            className="w-12 h-12 cyber-card rounded-2xl flex items-center justify-center text-white/30 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </button>
+          <div className="text-right">
+            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-white/20">Assembly_Protocol</p>
+            <h2 className="text-sm font-black uppercase tracking-widest text-cyan-400">Game Playlist</h2>
+          </div>
+        </div>
+
         <div className="space-y-6 mb-8">
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5">
@@ -127,24 +140,18 @@ const PlaylistBuilder = () => {
             <Zap className="w-4 h-4 text-cyan-400" />
             <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">Load Presets</h3>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide snap-x -mx-6 px-6">
             {presets.map((p) => (
               <button
                 key={p.id}
                 onClick={() => {
-                  if (p.premium) {
-                    sounds.tick();
-                    setShowPremium(true);
-                    return;
-                  }
                   setSelectedGames(p.games);
                   setRoundsPerGame(p.rounds);
                   sounds.success();
                   toast.success(`${p.name} Protocol Loaded`);
                 }}
-                className={cn("p-8 cyber-card rounded-[40px] text-left group hover:border-cyan-500/30 transition-all duration-500 relative overflow-hidden", p.premium && "opacity-60 grayscale hover:grayscale-0")}
+                className={cn("min-w-[280px] p-8 cyber-card rounded-[40px] text-left group hover:border-cyan-500/30 transition-all duration-500 relative overflow-hidden snap-start")}
               >
-                {p.premium && <Lock className="absolute top-6 right-6 w-5 h-5 text-red-500/50" />}
                 <p className="text-sm font-black uppercase tracking-widest text-white group-hover:text-cyan-400 transition-colors mb-2">{p.name}</p>
                 <p className="text-[9px] font-bold text-white/20 uppercase tracking-[0.3em]">{p.rounds} Rounds / Game</p>
               </button>
@@ -164,26 +171,26 @@ const PlaylistBuilder = () => {
                 key={game.id}
                 onClick={() => toggleGame(game.id)}
                 className={cn(
-                  "p-8 rounded-[48px] flex items-center justify-between transition-all duration-500 cyber-card overflow-hidden group",
+                  "p-6 rounded-[32px] flex items-center justify-between transition-all duration-500 cyber-card overflow-hidden group",
                   selectedGames.includes(game.id) ? "border-magenta-500/40 bg-magenta-500/5 shadow-[0_0_40px_rgba(255,0,234,0.1)]" : "opacity-40"
                 )}
               >
-                <div className="flex items-center gap-6 relative z-10">
-                  <span className="text-4xl group-hover:scale-110 transition-transform duration-500">{game.emoji}</span>
+                <div className="flex items-center gap-4 relative z-10">
+                  <span className="text-3xl group-hover:scale-110 transition-transform duration-500">{game.emoji}</span>
                   <div className="flex flex-col">
-                    <span className={cn("text-xl font-black tracking-tighter uppercase leading-none", selectedGames.includes(game.id) ? "text-white" : "text-white/40")}>
+                    <span className={cn("text-lg font-black tracking-tighter uppercase leading-none", selectedGames.includes(game.id) ? "text-white" : "text-white/40")}>
                       {game.name}
                     </span>
-                    <span className="text-[8px] font-bold text-white/20 uppercase tracking-widest mt-1 group-hover:text-white/40 transition-colors">
+                    <span className="text-[7px] font-bold text-white/20 uppercase tracking-widest mt-1 group-hover:text-white/40 transition-colors">
                       {game.desc}
                     </span>
                   </div>
                 </div>
                 <div className={cn(
-                  "w-10 h-10 rounded-2xl flex items-center justify-center border-2 transition-all duration-500",
+                  "w-8 h-8 rounded-xl flex items-center justify-center border-2 transition-all duration-500",
                   selectedGames.includes(game.id) ? "bg-magenta-500 border-magenta-400" : "border-white/10"
                 )}>
-                  {selectedGames.includes(game.id) && <Check className="w-5 h-5 text-white" />}
+                  {selectedGames.includes(game.id) && <Check className="w-4 h-4 text-white" />}
                 </div>
               </button>
             ))}
@@ -228,11 +235,11 @@ const PlaylistBuilder = () => {
             <Sparkles className="w-4 h-4 text-purple-400" />
             <h3 className="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">Inside Jokes (Custom Payloads)</h3>
           </div>
-          <div className="cyber-card rounded-[48px] p-6 space-y-6">
-            <div className="flex flex-col gap-4">
+          <div className="cyber-card rounded-[32px] p-4 space-y-4">
+            <div className="flex gap-2">
               <input 
                 type="text" 
-                placeholder="INPUT_PAYLOAD_HERE"
+                placeholder="INPUT_PAYLOAD"
                 id="customPromptInput"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && e.target.value.trim()) {
@@ -241,7 +248,7 @@ const PlaylistBuilder = () => {
                     sounds.success();
                   }
                 }}
-                className="w-full h-16 bg-white/[0.03] border border-white/10 rounded-[24px] px-6 text-sm font-black uppercase tracking-widest focus:outline-none focus:border-cyan-500/50 transition-all text-base"
+                className="flex-1 h-12 bg-white/[0.03] border border-white/10 rounded-xl px-4 text-xs font-black uppercase tracking-widest focus:outline-none focus:border-cyan-500/50 transition-all text-base"
               />
               <button 
                 onClick={() => {
@@ -252,9 +259,9 @@ const PlaylistBuilder = () => {
                     sounds.success();
                   }
                 }}
-                className="w-full h-16 bg-white text-black rounded-[24px] font-black uppercase text-xs tracking-widest hover:bg-cyan-400 transition-all active:scale-95"
+                className="w-12 h-12 bg-white text-black rounded-xl flex items-center justify-center transition-all active:scale-95"
               >
-                Inject Payload
+                <Plus className="w-5 h-5" />
               </button>
             </div>
             

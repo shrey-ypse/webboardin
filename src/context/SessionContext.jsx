@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { subscribeToRoom } from '../lib/multiplayer';
 
 const SessionContext = createContext();
 
@@ -68,50 +67,44 @@ export function SessionProvider({ children }) {
 
   useEffect(() => {
     if (currentUser) localStorage.setItem('vibe_vault_user', JSON.stringify(currentUser));
+  }, [currentUser]);
+
+  useEffect(() => {
     if (session) localStorage.setItem('vibe_vault_session', JSON.stringify(session));
     else localStorage.removeItem('vibe_vault_session');
-    
+  }, [session]);
+
+  useEffect(() => {
     if (players && players.length > 0) localStorage.setItem('vibe_vault_players', JSON.stringify(players));
     else localStorage.removeItem('vibe_vault_players');
+  }, [players]);
 
-    if (customPrompts && customPrompts.length > 0) localStorage.setItem('vibe_vault_custom_prompts', JSON.stringify(customPrompts));
-    else localStorage.removeItem('vibe_vault_custom_prompts');
-
+  useEffect(() => {
     localStorage.setItem('vibe_vault_player_idx', currentPlayerIndex.toString());
     localStorage.setItem('vibe_vault_game_idx', currentGameIndex.toString());
     localStorage.setItem('vibe_vault_round', currentRound.toString());
     localStorage.setItem('vibe_vault_state', gameState);
+  }, [currentPlayerIndex, currentGameIndex, currentRound, gameState]);
+
+  useEffect(() => {
     localStorage.setItem('vibe_vault_turns', turnsTaken.toString());
     localStorage.setItem('vibe_vault_jokes', jokesSeen.toString());
     localStorage.setItem('vibe_vault_skips', skipsLeft.toString());
-    
+  }, [turnsTaken, jokesSeen, skipsLeft]);
+
+  useEffect(() => {
     if (currentPrompt) localStorage.setItem('vibe_vault_current_prompt', JSON.stringify(currentPrompt));
     else localStorage.removeItem('vibe_vault_current_prompt');
-    
+  }, [currentPrompt]);
+
+  useEffect(() => {
     if (currentRoastTarget) localStorage.setItem('vibe_vault_roast_target', JSON.stringify(currentRoastTarget));
     else localStorage.removeItem('vibe_vault_roast_target');
+  }, [currentRoastTarget]);
 
-    localStorage.setItem('vibe_vault_settings', JSON.stringify(settings));
-
-  }, [currentUser, session, players, customPrompts, currentPlayerIndex, currentGameIndex, currentRound, gameState, turnsTaken, jokesSeen, skipsLeft, currentPrompt, currentRoastTarget, settings]);
-
-  // Global Realtime Subscription
   useEffect(() => {
-    if (!session?.id) return;
-
-    const unsubscribe = subscribeToRoom(session.id, {
-      onSessionChange: (newSession) => {
-        setSession(prev => ({ ...prev, ...newSession }));
-      },
-      onPlayersChange: (newPlayers) => {
-        setPlayers(newPlayers);
-      }
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, [session?.id]);
+    localStorage.setItem('vibe_vault_settings', JSON.stringify(settings));
+  }, [settings]);
 
   const value = {
     session,

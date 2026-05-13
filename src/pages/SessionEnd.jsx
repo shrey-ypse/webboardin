@@ -54,11 +54,16 @@ const SessionEnd = () => {
         
         {/* Victory Hero */}
         <div className="text-center space-y-8">
+          <div className="flex items-center justify-center gap-4 mb-4">
+             <div className="w-12 h-[1px] bg-cyan-500/30" />
+             <span className="text-[10px] font-black uppercase tracking-[0.6em] text-cyan-400">Post_Mortem_Summary</span>
+             <div className="w-12 h-[1px] bg-cyan-500/30" />
+          </div>
           <motion.div
             initial={{ opacity: 0, scale: 0.5, rotate: -20 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ type: "spring", damping: 12 }}
-            className="w-32 h-32 bg-white rounded-[40px] mx-auto flex items-center justify-center shadow-[0_20px_60px_rgba(255,255,255,0.2)] border-2 border-cyan-400/20"
+            className="w-32 h-32 bg-white rounded-[40px] mx-auto flex items-center justify-center shadow-[0_20px_60px_rgba(255,255,255,0.2)] border-2 border-cyan-400/20 group hover:rotate-12 transition-transform"
           >
             <Trophy className="w-16 h-16 text-black" />
           </motion.div>
@@ -67,12 +72,19 @@ const SessionEnd = () => {
             <motion.h1 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-7xl md:text-9xl font-black tracking-tighter leading-none"
+              className="text-7xl md:text-9xl font-black tracking-tighter leading-[0.8] mb-4"
             >
               VIBE <br/> 
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-magenta-500 to-purple-600">MASTERED.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-magenta-500 to-purple-600 text-glow-cyan uppercase">Mastered.</span>
             </motion.h1>
-            <p className="text-white/20 font-black uppercase tracking-[0.5em] text-[10px]">Operational Success: Session Terminated.</p>
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-white/20 font-black uppercase tracking-[0.5em] text-[10px]">Operational Success: Session Wrap Complete.</p>
+              <div className="px-4 py-2 cyber-card rounded-full border-magenta-500/30 bg-magenta-500/5">
+                <p className="text-[8px] font-black uppercase tracking-[0.3em] text-magenta-400">
+                  Total_Energy_Displaced: <span className="text-white">{turnsTaken * 12} MJ</span>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -141,6 +153,19 @@ const SessionEnd = () => {
             >
               <Home className="w-4 h-4 text-magenta-400" /> Dashboard
             </button>
+          </div>
+
+          <div className="p-4 cyber-card rounded-2xl bg-black/40 border-white/5">
+             <div className="flex items-center gap-2 mb-2">
+               <Activity className="w-3 h-3 text-cyan-500 animate-pulse" />
+               <span className="text-[7px] font-black uppercase tracking-[0.4em] text-white/20">Final_Diagnostic_Log</span>
+             </div>
+             <p className="text-[8px] font-mono text-cyan-400/60 leading-relaxed uppercase">
+               &gt; SQUAD_INTEGRITY: 94.2% <br/>
+               &gt; SOCIAL_FRICTION_DETECTED: YES <br/>
+               &gt; MEMORY_RECALL_PROBABILITY: HIGH <br/>
+               &gt; SYSTEM_STATUS: COOLING_DOWN...
+             </p>
           </div>
         </div>
       </footer>

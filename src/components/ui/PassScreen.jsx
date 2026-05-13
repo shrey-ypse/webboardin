@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
 import { sounds } from '../../lib/audio';
 import { cn } from '../../lib/helpers';
-import { ChevronRight, ShieldCheck, Zap, Lock, Loader2 } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Zap, Lock, Loader2, X } from 'lucide-react';
 
-const PassScreen = ({ player, onReady }) => {
+const PassScreen = ({ player, game, onReady }) => {
+  const navigate = useNavigate();
   const { currentUser, session, settings } = useSession();
   const [canTap, setCanTap] = useState(false);
   const isOnline = session?.mode === 'online';
@@ -45,6 +47,20 @@ const PassScreen = ({ player, onReady }) => {
     >
       <div className="noise-overlay" />
       <div className="fixed inset-0 mesh-gradient opacity-60 pointer-events-none" />
+
+      {/* Exit Button */}
+      <div className="absolute top-8 left-8 z-50">
+        <button 
+          onClick={() => {
+            if (window.confirm("TERMINATE_ACTIVE_SESSION?")) {
+              navigate('/dashboard');
+            }
+          }}
+          className="w-12 h-12 cyber-card rounded-2xl flex items-center justify-center text-white/40 hover:text-red-500 transition-all hover:scale-110 active:scale-90"
+        >
+          <X className="w-6 h-6" />
+        </button>
+      </div>
 
       {/* Handover Protocol Animation */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -121,8 +137,21 @@ const PassScreen = ({ player, onReady }) => {
             animate={{ opacity: 1, y: 0 }}
             className="text-5xl md:text-7xl font-black tracking-tighter text-white uppercase leading-[0.8] truncate max-w-full px-4"
           >
-            {showCountdown ? "STANDBY" : (isMyTurn ? "OWNER" : player.name.toUpperCase())}
+            {showCountdown ? "STANDBY" : player.name.toUpperCase()}
           </motion.h2>
+          
+          {!showCountdown && game && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="px-4 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-full inline-block mt-2"
+            >
+              <p className="text-[10px] font-black text-cyan-400 uppercase tracking-widest">
+                UP NEXT: {game.replace(/_/g, ' ')}
+              </p>
+            </motion.div>
+          )}
+
           <div className="flex items-center justify-center gap-4 text-white/20 font-black uppercase tracking-[0.6em] text-[10px]">
              {showCountdown ? (
                <>AUTHENTICATING <Loader2 className="w-3 h-3 animate-spin" /></>

@@ -68,26 +68,26 @@ const ModeSelection = () => {
       <div className="fixed inset-0 mesh-gradient opacity-40 pointer-events-none" />
 
       <button 
-        onClick={() => navigate('/dashboard')}
-        className="absolute top-8 left-6 w-12 h-12 cyber-card rounded-2xl flex items-center justify-center text-white/20 hover:text-white transition-colors"
+        onClick={() => navigate(-1)}
+        className="absolute top-6 left-6 w-10 h-10 cyber-card rounded-xl flex items-center justify-center text-white/20 hover:text-white transition-colors"
       >
         <ArrowLeft className="w-5 h-5" />
       </button>
 
-      <div className="max-w-md w-full relative z-10 text-center">
+      <div className="max-w-md w-full relative z-10 text-center px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-16 space-y-4"
+          className="mb-8 space-y-3"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-cyan-500/10 border border-cyan-500/20 rounded-full mb-2">
             <div className="w-1.5 h-1.5 bg-cyan-500 rounded-full animate-pulse" />
-            <span className="text-[9px] font-black text-cyan-400 uppercase tracking-widest">Protocol_Select</span>
+            <span className="text-[8px] font-black text-cyan-400 uppercase tracking-widest">Protocol_Select</span>
           </div>
-          <h1 className="text-6xl font-black text-white tracking-tighter leading-none uppercase">HOW ARE WE <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-magenta-500">PLAYING?</span></h1>
+          <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter leading-none uppercase">HOW ARE WE <br/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-magenta-500">PLAYING?</span></h1>
         </motion.div>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
           {modes.map((mode, idx) => (
             <motion.button
               key={mode.id}
@@ -96,7 +96,7 @@ const ModeSelection = () => {
               transition={{ delay: idx * 0.1 }}
               onClick={mode.active ? mode.onClick : undefined}
               className={cn(
-                "relative w-full p-8 rounded-[40px] border-2 text-left transition-all duration-500 group overflow-hidden cyber-card",
+                "relative w-full p-6 rounded-[32px] border-2 text-left transition-all duration-500 group overflow-hidden cyber-card",
                 mode.active 
                   ? 'border-cyan-500/20 hover:border-cyan-500/50 hover:bg-white/[0.03] active:scale-[0.98]' 
                   : 'opacity-40 grayscale cursor-not-allowed border-white/5'

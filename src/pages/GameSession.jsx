@@ -1,16 +1,26 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from '../context/SessionContext';
 import { getNextPrompt, skipPrompt, selectRoastTarget, recordReaction } from '../lib/promptEngine';
-import { updateSessionState } from '../lib/sessionManager';
-import { broadcastState } from '../lib/multiplayer';
-import { supabase } from '../lib/supabase';
 import { cn } from '../lib/helpers';
 import PassScreen from '../components/ui/PassScreen';
 import { sounds } from '../lib/audio';
 import { toast } from 'react-hot-toast';
-import { ChevronRight, SkipForward, Flame, Skull, Heart, Frown, X, Zap, Sparkles, Target, ZapOff, RefreshCw } from 'lucide-react';
+import { 
+  ChevronRight, 
+  SkipForward, 
+  Flame, 
+  Skull, 
+  Heart, 
+  Frown, 
+  X, 
+  Zap, 
+  Sparkles, 
+  Target, 
+  ZapOff, 
+  RefreshCw 
+} from 'lucide-react';
 import GameTransition from '../components/ui/GameTransition';
 
 const reactions = [
@@ -32,7 +42,6 @@ const GameSession = () => {
     settings 
   } = useSession();
 
-  const [currentGame, setCurrentGame] = useState(session?.playlist[0]);
   const [currentPrompt, setCurrentPrompt] = useState(null);
   const [currentRoastTarget, setCurrentRoastTarget] = useState(null);
   const [gameState, setGameState] = useState('pass');
@@ -46,6 +55,17 @@ const GameSession = () => {
   const [isRevealing, setIsRevealing] = useState(false);
   const [cyclingTargets, setCyclingTargets] = useState(false);
   const [tempTargetName, setTempTargetName] = useState('');
+
+  const isArcadeNight = session?.shuffled_games && session?.shuffled_games.length > 0;
+
+  const currentGame = useMemo(() => {
+    if (!isArcadeNight) {
+      return session?.playlist?.[currentGameIndex] || 'truth_or_dare';
+    }
+    const games = session.shuffled_games;
+    const absoluteTurnIndex = ((currentRound - 1) * players.length) + currentPlayerIndex;
+    return games[absoluteTurnIndex % games.length];
+  }, [isArcadeNight, session, currentGameIndex, currentRound, currentPlayerIndex, players]);
 
   const currentPlayer = players[currentPlayerIndex];
 
@@ -64,9 +84,9 @@ const GameSession = () => {
       const newPrompt = await getNextPrompt({ 
         sessionId: session.id,
         game: activeGame,
-        context: session.intensity,
+        context: session.context,
         intensity: session.intensity,
-        language: settings.language || 'english',
+        language: session?.language || 'english',
         usedIds,
         customPrompts,
         type: type || selectedType
@@ -113,13 +133,6 @@ const GameSession = () => {
         }
       }
 
-      broadcastState(session.id, {
-        prompt: newPrompt,
-        roastTarget: newRoastTarget,
-        gameState: 'active',
-        showChoice: false,
-        currentGame: activeGame
-      });
     } catch (err) {
       console.error(err);
       toast.error("PROTOCOL_SYNC_ERROR");
@@ -154,36 +167,45 @@ const GameSession = () => {
 
   const handleNextTurn = () => {
     sounds.success();
-    const isLastPlayer = currentPlayerIndex === players.length - 1;
-    const isLastRoundOfGame = currentRound === session.rounds_per_game;
-    const isLastGame = currentGameIndex === session.playlist.length - 1;
-
-    let nextPlayerIdx = currentPlayerIndex;
-    let nextRound = currentRound;
-    let nextGameIdx = currentGameIndex;
-
-    if (isLastPlayer) {
-      if (isLastRoundOfGame) {
-        if (isLastGame) {
+    
+    if (isArcadeNight) {
+      const isLastPlayer = currentPlayerIndex === players.length - 1;
+      const totalArcadeRounds = 6; // Fixed for Arcade Night
+      
+      if (isLastPlayer) {
+        if (currentRound >= totalArcadeRounds) {
           navigate('/session-end');
           return;
-        } else {
-          nextGameIdx = currentGameIndex + 1;
-          nextRound = 1;
-          nextPlayerIdx = 0;
         }
+        setCurrentRound(prev => prev + 1);
+        setCurrentPlayerIndex(0);
       } else {
-        nextRound = currentRound + 1;
-        nextPlayerIdx = 0;
+        setCurrentPlayerIndex(prev => prev + 1);
       }
     } else {
-      nextPlayerIdx = currentPlayerIndex + 1;
+      const isLastPlayer = currentPlayerIndex === players.length - 1;
+      const isLastRoundOfGame = currentRound === session.rounds_per_game;
+      const isLastGame = currentGameIndex === session.playlist.length - 1;
+
+      if (isLastPlayer) {
+        if (isLastRoundOfGame) {
+          if (isLastGame) {
+            navigate('/session-end');
+            return;
+          } else {
+            setCurrentGameIndex(prev => prev + 1);
+            setCurrentRound(1);
+            setCurrentPlayerIndex(0);
+          }
+        } else {
+          setCurrentRound(prev => prev + 1);
+          setCurrentPlayerIndex(0);
+        }
+      } else {
+        setCurrentPlayerIndex(prev => prev + 1);
+      }
     }
 
-    setCurrentGameIndex(nextGameIdx);
-    setCurrentRound(nextRound);
-    setCurrentPlayerIndex(nextPlayerIdx);
-    setCurrentGame(session.playlist[nextGameIdx]);
     setGameState('pass');
     setCurrentPrompt(null);
     setCurrentRoastTarget(null);
@@ -220,6 +242,7 @@ const GameSession = () => {
     return (
       <PassScreen 
         player={players[currentPlayerIndex]} 
+        game={currentGame}
         onReady={() => {
           if (currentGame === 'truth_or_dare') {
             setShowChoice(true);
@@ -246,29 +269,42 @@ const GameSession = () => {
                  navigate('/dashboard');
                }
             }}
-            className="w-10 h-10 cyber-card rounded-xl flex items-center justify-center text-white/20 hover:text-red-500 transition-colors"
+            className="w-12 h-12 cyber-card rounded-2xl flex items-center justify-center text-white/40 hover:text-red-500 transition-all hover:scale-110 active:scale-90"
           >
-            <X className="w-5 h-5" />
+            <X className="w-6 h-6" />
           </button>
           <div>
             <div className="flex items-center gap-2 mb-0.5">
-              <span className="text-[7px] font-black uppercase tracking-[0.4em] text-cyan-400">Active_Protocol</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-ping" />
+              <span className="text-[7px] font-black uppercase tracking-[0.4em] text-cyan-400">Live_Diagnostic</span>
             </div>
-            <h2 className="text-sm font-black uppercase tracking-tighter text-white truncate max-w-[120px]">{currentGame?.replace(/_/g, ' ')}</h2>
+            <h2 className="text-sm font-black uppercase tracking-tighter text-white/40 truncate max-w-[120px]">
+              {turnsTaken % 3 === 0 ? 'Analyzing_Vibe' : 
+               turnsTaken % 3 === 1 ? 'Chaos_Syncing' : 'Squad_Engaged'}
+            </h2>
           </div>
         </div>
         
-        <div className="text-right">
-          <div className="flex items-center gap-2 mb-1.5 justify-end">
-             <div className="w-1 h-1 rounded-full bg-magenta-500 animate-pulse cyber-glow-magenta" />
-             <span className="text-[8px] font-black uppercase tracking-[0.3em] text-white/40">RND_{currentRound}/{session?.rounds_per_game}</span>
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="text-[7px] font-black text-white/20 uppercase tracking-widest mb-1">Chaos_Level</p>
+              <p className="text-sm font-black text-magenta-500 leading-none">
+                {Math.min(99.9, 45 + (turnsTaken * 2.5)).toFixed(1)}%
+              </p>
+            </div>
+            <div className="w-24 h-1.5 bg-white/5 rounded-full overflow-hidden border border-white/5">
+              <motion.div 
+                className="h-full bg-gradient-to-r from-cyan-500 to-magenta-500"
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min(100, 45 + (turnsTaken * 2.5))}%` }}
+              />
+            </div>
           </div>
-          <div className="w-24 h-1 bg-white/5 rounded-full overflow-hidden border border-white/5">
-            <motion.div 
-              className="h-full bg-gradient-to-r from-cyan-500 to-magenta-500"
-              initial={{ width: 0 }}
-              animate={{ width: `${(currentRound / session?.rounds_per_game) * 100}%` }}
-            />
+          <div className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg">
+             <span className="text-[7px] font-black uppercase tracking-[0.3em] text-white/40 italic">
+               {currentGame?.replace(/_/g, ' ')} // RND_{currentRound}
+             </span>
           </div>
         </div>
       </header>
@@ -359,11 +395,17 @@ const GameSession = () => {
               )}
             >
               <div className={cn(
-                "absolute inset-0 opacity-[0.08] pointer-events-none transition-all duration-1000",
+                "absolute inset-0 opacity-[0.12] pointer-events-none transition-all duration-1000",
                 currentGame === 'truth_or_dare' ? "bg-gradient-to-br from-cyan-500 via-blue-500 to-magenta-500" :
                 currentGame === 'roast_roulette' ? "bg-gradient-to-br from-magenta-500 via-red-500 to-orange-500" :
-                "bg-gradient-to-br from-green-500 via-cyan-500 to-blue-500"
+                "bg-gradient-to-br from-green-500 via-cyan-500 to-blue-500",
+                (45 + (turnsTaken * 2.5)) > 80 && "animate-pulse"
               )} />
+              
+              {/* High Intensity Glitch Layer */}
+              {(45 + (turnsTaken * 2.5)) > 70 && (
+                <div className="absolute inset-0 noise-overlay opacity-20 animate-pulse pointer-events-none" />
+              )}
               
               <div className="relative z-10 space-y-10">
                 <div className="flex flex-col items-center gap-6">
@@ -401,14 +443,19 @@ const GameSession = () => {
                       <span className="opacity-20">LOCKED_IN</span>
                     </div>
                   ) : (
-                    currentGame === 'would_you_rather' && currentPrompt.prompt_text.toLowerCase().includes(' or ') ? (
-                      <span className="flex flex-col gap-6">
-                        <span>{currentPrompt.prompt_text.split(/ or /i)[0].replace(/would you rather /i, '').replace('[Player]', currentRoastTarget?.name || 'them')}</span>
-                        <span className="text-xl text-magenta-500 font-black uppercase tracking-[0.5em]">OR</span>
-                        <span>{currentPrompt.prompt_text.split(/ or /i)[1].replace('[Player]', currentRoastTarget?.name || 'them')}</span>
-                      </span>
-                    ) : (
-                      currentPrompt.prompt_text.replace('[Player]', currentRoastTarget?.name || 'them')
+                    currentGame === 'would_you_rather' && currentPrompt.prompt_text.toLowerCase().includes(' or ') ? (() => {
+                      const parts = currentPrompt.prompt_text.split(/ or /i);
+                      const opt1 = parts[0]?.replace(/would you rather /i, '').trim();
+                      const opt2 = parts.slice(1).join(' or ').trim();
+                      return (
+                        <span className="flex flex-col gap-6">
+                          <span>{opt1.replaceAll('[Player]', currentRoastTarget?.name || 'them')}</span>
+                          <span className="text-xl text-magenta-500 font-black uppercase tracking-[0.5em]">OR</span>
+                          <span>{opt2.replaceAll('[Player]', currentRoastTarget?.name || 'them')}</span>
+                        </span>
+                      );
+                    })() : (
+                      currentPrompt.prompt_text.replaceAll('[Player]', currentRoastTarget?.name || 'them')
                     )
                   )}
                 </motion.p>
@@ -482,9 +529,14 @@ const GameSession = () => {
                 </button>
                 <button
                   onClick={handleNextTurn}
-                  className="flex-[2] bg-white text-black rounded-[24px] font-black text-[10px] uppercase tracking-[0.3em] shadow-[0_20px_40px_rgba(255,255,255,0.15)] transition-all active:scale-95 flex items-center justify-center gap-2"
+                  className="flex-[2] relative overflow-hidden bg-white text-black rounded-[24px] font-black text-[12px] uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(255,255,255,0.15)] transition-all active:scale-95 flex items-center justify-center gap-2 group"
                 >
-                  Commit_Turn <ChevronRight className="w-5 h-5" />
+                  <motion.div 
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                    className="absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-black/5 to-transparent skew-x-12"
+                  />
+                  <span className="relative z-10">Commit_Turn</span> <ChevronRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </motion.div>

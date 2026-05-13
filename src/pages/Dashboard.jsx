@@ -12,7 +12,8 @@ import {
   Shield,
   Zap,
   Lock,
-  Power
+  Power,
+  Activity
 } from 'lucide-react';
 import { cn } from '../lib/helpers';
 
@@ -46,38 +47,30 @@ export default function Dashboard() {
     {
       id: 'arcade',
       title: 'ARCADE NIGHT',
-      desc: 'The complete session • 6 sequential games',
-      icon: <Gamepad2 className="w-8 h-8 text-cyan-400" />,
-      color: 'from-cyan-600/20 to-blue-600/20',
-      border: 'border-cyan-500/30',
+      subtitle: 'The Full Session',
+      desc: '6 sequential games • 30-45 mins',
+      icon: <Gamepad2 className="w-12 h-12 text-cyan-400" />,
+      color: 'from-cyan-500/20 via-blue-600/10 to-transparent',
+      border: 'border-cyan-400/30 hover:border-cyan-400 shadow-[0_0_50px_rgba(0,242,255,0.1)]',
+      glow: 'group-hover:shadow-[0_0_80px_rgba(0,242,255,0.2)]',
       onClick: () => {
         resetSession();
-        // Redirect to Vibe Selection first
-        navigate('/vibe-selection', { state: { target: '/playlist', from: 'arcade' } });
+        navigate('/setup', { state: { from: 'arcade' } });
       }
     },
     {
       id: 'quick',
       title: 'QUICK PICK',
-      desc: 'Surgical strike • Play a specific game mode',
-      icon: <Zap className="w-8 h-8 text-magenta-400" />,
-      color: 'from-magenta-600/20 to-purple-600/20',
-      border: 'border-magenta-500/30',
+      subtitle: 'Surgical Strike',
+      desc: 'Select a specific mode • 5-10 mins',
+      icon: <Zap className="w-12 h-12 text-magenta-400" />,
+      color: 'from-magenta-500/20 via-purple-600/10 to-transparent',
+      border: 'border-magenta-400/30 hover:border-magenta-400 shadow-[0_0_50px_rgba(255,0,234,0.1)]',
+      glow: 'group-hover:shadow-[0_0_80px_rgba(255,0,234,0.2)]',
       onClick: () => {
         resetSession();
-        // Redirect to Vibe Selection first
-        navigate('/vibe-selection', { state: { target: '/pick-game', from: 'pick' } });
+        navigate('/pick-game', { state: { from: 'pick' } });
       }
-    },
-    {
-      id: 'online',
-      title: 'REMOTE SYNC',
-      desc: 'Native realtime synchronization protocol',
-      icon: <Users className="w-8 h-8 text-white/10" />,
-      color: 'from-white/5 to-white/5',
-      border: 'border-white/5',
-      badge: 'COMING SOON',
-      locked: true
     }
   ];
 
@@ -95,10 +88,10 @@ export default function Dashboard() {
         className="fixed left-0 right-0 h-[1px] bg-cyan-500/10 z-[1] pointer-events-none"
       />
 
-      <div className="max-w-6xl mx-auto px-6 py-12 relative z-10">
+      <div className="max-w-6xl mx-auto px-6 py-8 relative z-10">
         
         {/* Top Navigation */}
-        <header className="flex items-center justify-between mb-12">
+        <header className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <motion.div 
               whileHover={{ scale: 1.1, rotate: 5 }}
@@ -109,8 +102,8 @@ export default function Dashboard() {
               </div>
             </motion.div>
             <div>
-              <p className="text-[8px] font-black uppercase tracking-[0.4em] text-white/30 mb-0.5">Authenticated Entity</p>
-              <h2 className="text-2xl font-black tracking-tighter text-white">{currentUser.name}</h2>
+              <p className="text-[7px] font-black uppercase tracking-[0.4em] text-cyan-400 mb-0.5 animate-pulse">SYSTEM_ACTIVE</p>
+              <h2 className="text-xl font-black tracking-tighter text-white">{currentUser.name}</h2>
             </div>
           </div>
           
@@ -130,50 +123,75 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {/* Notice Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-12 p-6 cyber-card rounded-[32px] relative overflow-hidden group border-cyan-500/20"
-        >
-          <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-            <Shield className="w-24 h-24 text-cyan-400" />
-          </div>
-          <div className="flex items-start gap-6 relative z-10">
-            <div className="w-12 h-12 bg-cyan-500/10 rounded-2xl flex items-center justify-center text-2xl border border-cyan-500/20">
-              💡
+        {/* Guided Flow Line - Ultra Compact */}
+        <div className="mb-8 flex items-center justify-between px-2 overflow-x-auto no-scrollbar gap-4 py-2 border-b border-white/5">
+          {[
+            { step: '01', label: 'IDENTITY', active: true },
+            { step: '02', label: 'PROTOCOL', active: true, pulse: true },
+            { step: '03', label: 'SQUAD', active: false },
+            { step: '04', label: 'VIBE', active: false },
+          ].map((s, i) => (
+            <div key={i} className="flex items-center gap-2 shrink-0">
+              <div className={cn(
+                "w-5 h-5 rounded-md flex items-center justify-center text-[7px] font-black border transition-all",
+                s.active ? "bg-cyan-500 border-cyan-400 text-black shadow-[0_0_15px_rgba(0,242,255,0.2)]" : "bg-white/5 border-white/10 text-white/10"
+              )}>
+                {s.step}
+              </div>
+              <span className={cn(
+                "text-[7px] font-black uppercase tracking-[0.2em]",
+                s.active ? "text-white" : "text-white/10",
+                s.pulse && "animate-pulse text-cyan-400"
+              )}>
+                {s.label}
+              </span>
+              {i < 3 && <div className="w-4 h-[1px] bg-white/5" />}
             </div>
-            <div className="flex-1">
-              <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400 mb-2">Operational Notice: Remote Bypass</h4>
-              <p className="text-white/40 text-sm font-medium leading-relaxed max-w-3xl">
-                Native synchronization is locked. To bridge remote entities: Host on a single device and <span className="text-cyan-400">screen-share via Discord or WhatsApp</span>. All parties see the vault simultaneously.
-              </p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Hero Section */}
-        <div className="mb-12">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-6xl md:text-9xl font-black tracking-tighter leading-[0.8] mb-8"
-          >
-            VIBE <br/> 
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-magenta-500 to-purple-600">OVERRIDE.</span>
-          </motion.h1>
-          <p className="text-white/30 text-base md:text-lg font-medium max-w-sm tracking-tight border-l-2 border-cyan-500/30 pl-6">
-            Initialize your session parameters. Prepare your squad for the override.
-          </p>
+          ))}
         </div>
 
-        {/* Bento Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <ProtocolCard card={cards[0]} className="md:col-span-8 h-[400px]" large />
-          <div className="md:col-span-4 flex flex-col gap-6">
-            <ProtocolCard card={cards[1]} className="flex-1" />
-            <ProtocolCard card={cards[2]} className="flex-1" />
+        {/* Hero Section - Compacted */}
+        <div className="mb-6 md:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex-1">
           </div>
+
+          {/* Intensity Meter - Compacted */}
+          <div className="w-full md:w-56 h-32 cyber-card rounded-[24px] p-4 flex flex-col justify-between group overflow-hidden relative border-cyan-500/10">
+            <div className="absolute inset-0 bg-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="flex justify-between items-start relative z-10">
+              <span className="text-[7px] font-black text-white/20 uppercase tracking-widest">Stability</span>
+              <Activity className="w-3 h-3 text-magenta-400 animate-pulse" />
+            </div>
+            <div className="flex items-end gap-1 h-8 relative z-10">
+              {[40, 70, 45, 90, 65, 80, 50, 95].map((h, i) => (
+                <motion.div 
+                  key={i}
+                  animate={{ height: [`${h}%`, `${h-20}%`, `${h+10}%`, `${h}%`] }}
+                  transition={{ repeat: Infinity, duration: 1.5, delay: i * 0.1 }}
+                  className="flex-1 bg-gradient-to-t from-cyan-500 to-magenta-500 rounded-t-sm opacity-60"
+                />
+              ))}
+            </div>
+            <div className="relative z-10 flex justify-between items-end">
+              <p className="text-xl font-black tracking-tighter">98.4%</p>
+              <p className="text-[6px] font-black text-cyan-400 uppercase tracking-widest">Optimal</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bento Cards - Colorful & High Position */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+          {cards.map((card, i) => (
+            <ProtocolCard 
+              key={card.id}
+              card={card} 
+              className={cn(
+                "h-[320px] md:h-[400px]",
+                card.id === 'arcade' ? "bg-gradient-to-br from-cyan-500/10 to-blue-900/10" : "bg-gradient-to-br from-magenta-500/10 to-purple-900/10"
+              )}
+              large 
+            />
+          ))}
         </div>
 
       </div>
@@ -184,47 +202,53 @@ export default function Dashboard() {
 function ProtocolCard({ card, className, large }) {
   return (
     <motion.button
-      whileHover={{ y: -10, scale: 1.01 }}
+      whileHover={{ y: -12, scale: 1.01 }}
       whileTap={{ scale: 0.98 }}
       onClick={card.onClick}
       disabled={card.locked}
       className={cn(
-        "relative flex flex-col justify-between p-10 rounded-[40px] text-left transition-all duration-500 group overflow-hidden cyber-card",
+        "relative flex flex-col justify-between p-10 rounded-[50px] text-left transition-all duration-700 group overflow-hidden cyber-card",
+        card.border,
+        card.glow,
         card.locked && "opacity-30 cursor-not-allowed grayscale",
         className
       )}
     >
-      <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-0 group-hover:opacity-100 transition-opacity duration-700`} />
+      <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-0 group-hover:opacity-100 transition-opacity duration-1000`} />
       
-      <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:opacity-20 transition-all duration-700 group-hover:scale-150 group-hover:rotate-12">
+      <div className="absolute -top-10 -right-10 w-64 h-64 opacity-[0.02] group-hover:opacity-[0.1] transition-all duration-1000 group-hover:scale-150 group-hover:rotate-12 pointer-events-none">
         {card.icon}
       </div>
 
-      <div className="relative z-10">
-        <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-10 transition-all duration-500 group-hover:bg-white/10 group-hover:scale-110">
-          {card.locked ? <Lock className="w-6 h-6 text-white/20" /> : card.icon}
+      <div className="relative z-10 flex flex-col h-full justify-between">
+        <div>
+          <div className="w-20 h-20 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center mb-10 transition-all duration-700 group-hover:bg-white/[0.08] group-hover:scale-110 group-hover:rotate-6">
+            {card.locked ? <Lock className="w-8 h-8 text-white/20" /> : card.icon}
+          </div>
+          
+          <div className="space-y-2">
+            <p className="text-[10px] font-black uppercase tracking-[0.6em] text-white/20 group-hover:text-cyan-400 transition-colors">
+              {card.subtitle}
+            </p>
+            <h3 className={cn("font-black tracking-tighter transition-all uppercase leading-none", large ? "text-6xl" : "text-3xl")}>
+              {card.title}
+            </h3>
+          </div>
         </div>
-        
-        <div className="flex items-center gap-3 mb-2">
-          <h3 className={cn("font-black tracking-tighter transition-all uppercase", large ? "text-5xl" : "text-2xl")}>
-            {card.title}
-          </h3>
-          {card.badge && (
-            <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-lg text-[8px] font-black uppercase tracking-widest text-white/40">
-              {card.badge}
-            </span>
+
+        <div className="mt-8 space-y-8">
+          <p className="text-white/40 font-bold text-sm max-w-[240px] leading-relaxed group-hover:text-white/80 transition-colors">
+            {card.desc}
+          </p>
+
+          {!card.locked && (
+            <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-[0.4em] text-white/20 group-hover:text-cyan-400 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+              <span className="w-8 h-[2px] bg-white/10 group-hover:bg-cyan-400 transition-colors" />
+              EXECUTE_PROTOCOL <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
+            </div>
           )}
         </div>
-        <p className="text-white/40 font-medium text-sm max-w-[260px] leading-relaxed group-hover:text-white/70 transition-colors">
-          {card.desc}
-        </p>
       </div>
-
-      {!card.locked && (
-        <div className="relative z-10 flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-cyan-400 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
-          EXECUTE_PROTOCOL <ArrowRight className="w-4 h-4" />
-        </div>
-      )}
     </motion.button>
   );
 }

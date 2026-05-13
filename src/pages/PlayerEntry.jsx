@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from '../context/SessionContext';
 import { Plus, Shuffle, Trash2, ArrowRight, UserPlus, Users, ChevronRight, ArrowLeft, Minus } from 'lucide-react';
@@ -12,8 +12,10 @@ const avatars = ['🎮', '🔥', '💀', '⚡', '🎯', '🌟', '👑', '🎭', 
 
 const PlayerEntry = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { session, setSession, setPlayers: setContextPlayers, currentUser } = useSession();
   
+  const from = location.state?.from || 'arcade';
   // Mobile Keyboard Handling
   const handleFocus = (e) => {
     setTimeout(() => {
@@ -21,16 +23,18 @@ const PlayerEntry = () => {
     }, 300);
   };
 
-  const dismissKeyboard = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
+  const dismissKeyboard = (e) => {
+    // Only dismiss if clicking the background, not children
+    if (e.target === e.currentTarget) {
+      if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+      }
     }
   };
   
   const [players, setPlayers] = useState([
     { name: '', avatar_emoji: '🎮' },
-    { name: '', avatar_emoji: '🔥' },
-    { name: '', avatar_emoji: '💀' }
+    { name: '', avatar_emoji: '🔥' }
   ]);
   const [isStarting, setIsStarting] = useState(false);
 
@@ -49,15 +53,18 @@ const PlayerEntry = () => {
   };
 
   const updatePlayer = (index, field, value) => {
-    const newPlayers = [...players];
-    newPlayers[index][field] = value;
-    setPlayers(newPlayers);
+    setPlayers(prev => prev.map((p, i) => i === index ? { ...p, [field]: value } : p));
   };
 
-  const randomizeOrder = () => {
+  const randomSync = () => {
     sounds.success();
-    setPlayers([...players].sort(() => Math.random() - 0.5));
-    toast.success("ENTITIES_RANDOMIZED");
+    const randomNames = ['VibeLord', 'ChaosKing', 'VaultMaster', 'PixelGhost', 'NeonRebel', 'CyberPunk'];
+    setPlayers(players.map((p, i) => ({
+      ...p,
+      name: p.name || randomNames[i % randomNames.length],
+      avatar_emoji: avatars[Math.floor(Math.random() * avatars.length)]
+    })));
+    toast.success("ENTITIES_SYNCHRONIZED");
   };
 
   const handleNext = async () => {
@@ -76,7 +83,15 @@ const PlayerEntry = () => {
         language: session.language || 'english',
         playlist: session.playlist && session.playlist.length > 0 ? session.playlist : ['truth_or_dare'],
         roundsPerGame: session.rounds_per_game || 5,
-        hostId: currentUser?.id
+        hostId: currentUser?.id,
+        shuffledGames: session.mode === 'arcade_night' ? [
+          'truth_or_dare',
+          'never_have_i_ever',
+          'would_you_rather',
+          'roast_roulette',
+          'confession_box',
+          'most_likely_to'
+        ].sort(() => Math.random() - 0.5) : null
       });
 
       const playerNames = validPlayers.map(p => p.name);
@@ -121,33 +136,33 @@ const PlayerEntry = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex gap-1.5">
-                {[1, 2, 3, 4].map(i => (
-                  <div key={i} className={cn("w-6 h-1 rounded-full transition-all duration-500", i <= 2 ? "bg-cyan-500 shadow-[0_0_10px_rgba(0,242,255,0.5)]" : "bg-white/10")} />
+                {(from === 'pick' ? [1, 2, 3, 4] : [1, 2, 3]).map(i => (
+                  <div key={i} className={cn("w-6 h-1 rounded-full transition-all duration-500", i <= (from === 'pick' ? 4 : 3) ? "bg-cyan-500 shadow-[0_0_10px_rgba(0,242,255,0.5)]" : "bg-white/10")} />
                 ))}
               </div>
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400/60">Step 2 of 4: Entity_Registration</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400/60">
+                Step {from === 'pick' ? '4 of 4' : '3 of 3'}: Entity_Registration
+              </span>
             </div>
             <motion.h1 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="text-5xl md:text-7xl font-black tracking-tighter leading-none"
+              className="text-4xl md:text-6xl font-black tracking-tighter leading-none"
             >
-              {session?.context === 'college_gang' ? "WHO'S GETTING" : 
-               session?.context === 'couples' ? "WHO ARE THE" : "WHO IS"} <br/> 
+              REGISTER <br/> 
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-magenta-500 uppercase">
-                {session?.context === 'college_gang' ? 'ROASTED?' : 
-                 session?.context === 'couples' ? 'LOVERS?' : 'Playing?'}
+                The Squad.
               </span>
             </motion.h1>
             <div className="flex items-center justify-between">
-              <p className="text-white/30 text-[10px] font-black uppercase tracking-[0.3em] border-l-2 border-cyan-500/30 pl-4">
-                {session?.context === 'college_gang' ? "Register your targets for the night." : "Your squad for tonight."}
+              <p className="text-white/30 text-[8px] font-black uppercase tracking-[0.3em] border-l-2 border-cyan-500/30 pl-4">
+                Entity registration protocol active.
               </p>
               <button 
-                onClick={randomizeOrder}
-                className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-cyan-400 hover:text-cyan-300 transition-colors"
+                onClick={randomSync}
+                className="flex items-center gap-2 text-[8px] font-black uppercase tracking-[0.3em] text-cyan-400 hover:text-cyan-300 transition-colors"
               >
-                <Shuffle className="w-3.5 h-3.5" /> Randomize_Sync
+                <Shuffle className="w-3 h-3" /> Random_Sync
               </button>
             </div>
           </div>
@@ -191,11 +206,12 @@ const PlayerEntry = () => {
                 
                 <input
                   type="text"
+                  autoFocus={index === 0}
                   value={player.name}
                   onChange={(e) => updatePlayer(index, 'name', e.target.value)}
                   onFocus={handleFocus}
                   placeholder={`ENTITY_${index + 1}`}
-                  className="flex-1 h-16 bg-white/[0.03] border border-white/10 rounded-[24px] px-6 text-white placeholder:text-white/5 focus:outline-none focus:border-cyan-500/50 transition-all font-bold uppercase tracking-widest text-base"
+                  className="flex-1 h-16 bg-white/[0.03] border border-white/10 rounded-[24px] px-6 text-white placeholder:text-white/10 focus:outline-none focus:border-cyan-500 focus:bg-white/[0.05] transition-all font-bold uppercase tracking-widest text-base"
                 />
                 
                 {players.length > 2 && (

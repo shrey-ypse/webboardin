@@ -1,13 +1,15 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSession } from '../context/SessionContext';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '../lib/helpers';
 
 export default function Landing() {
   const navigate = useNavigate();
   const { setCurrentUser } = useSession();
+  const [isInitializing, setIsInitializing] = useState(true);
+  const [initStage, setInitStage] = useState(0);
 
   useEffect(() => {
     const savedUser = localStorage.getItem('vibe_vault_user');
@@ -16,13 +18,31 @@ export default function Landing() {
         const user = JSON.parse(savedUser);
         if (!user.id) user.id = crypto.randomUUID();
         setCurrentUser(user);
-        const timer = setTimeout(() => navigate('/dashboard'), 1500);
+        // If logged in, still show the cool init sequence but navigate after
+        const timer = setTimeout(() => navigate('/dashboard'), 3000);
         return () => clearTimeout(timer);
       } catch (e) {
         localStorage.removeItem('vibe_vault_user');
       }
     }
   }, [navigate, setCurrentUser]);
+
+  useEffect(() => {
+    const stages = ["SCANNING_ENVIRONMENT", "DETECTING_SQUAD", "ENCRYPTING_VAULT", "READY_FOR_OVERRIDE"];
+    let current = 0;
+    const interval = setInterval(() => {
+      if (current < stages.length - 1) {
+        current++;
+        setInitStage(current);
+      } else {
+        setIsInitializing(false);
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const STAGES = ["SCANNING_ENVIRONMENT", "DETECTING_SQUAD", "ENCRYPTING_VAULT", "READY_FOR_OVERRIDE"];
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#050507] overflow-hidden">
@@ -51,7 +71,26 @@ export default function Landing() {
           <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-white uppercase italic leading-none">
             VIBE<span className="text-cyan-400">VAULT.</span>
           </h1>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-cyan-400/60">Social_Chaos_Engine_v4.0</p>
+          <div className="flex flex-col items-center gap-2">
+            <AnimatePresence mode="wait">
+              <motion.p 
+                key={initStage}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="text-[10px] font-black uppercase tracking-[0.4em] text-cyan-400/60"
+              >
+                {STAGES[initStage]}
+              </motion.p>
+            </AnimatePresence>
+            <div className="w-32 h-1 bg-white/5 rounded-full overflow-hidden">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${(initStage + 1) * 25}%` }}
+                className="h-full bg-cyan-500"
+              />
+            </div>
+          </div>
           <p className="text-white/40 text-sm font-medium max-w-[280px] mx-auto leading-relaxed">
             The ultimate social party game for groups. Truths, Dares, Roasts, and Pure Chaos.
           </p>
@@ -59,16 +98,16 @@ export default function Landing() {
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
+          animate={{ opacity: isInitializing ? 0.3 : 1, y: 0 }}
           className="flex flex-col items-center gap-10 mt-8 w-full"
         >
           <button 
-            onClick={() => navigate('/onboarding')}
+            onClick={() => !isInitializing && navigate('/onboarding')}
+            disabled={isInitializing}
             className={cn(
               "group relative w-full h-24 bg-white text-black rounded-[48px] font-black text-2xl uppercase tracking-[0.2em]",
               "transition-all duration-500 hover:scale-[1.02] active:scale-95 shadow-[0_40px_100px_rgba(255,255,255,0.15)]",
-              "hover:bg-cyan-400 hover:shadow-[0_0_100px_rgba(0,242,255,0.3)]"
+              !isInitializing ? "hover:bg-cyan-400 hover:shadow-[0_0_100px_rgba(0,242,255,0.3)]" : "opacity-50 grayscale"
             )}
           >
             <motion.div 

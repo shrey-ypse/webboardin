@@ -18,7 +18,7 @@ function generateRoomCode() {
  */
 export async function createRoom(hostUser) {
   const code = generateRoomCode();
-  
+
   const payload = {
     session_code: code,
     mode: 'online',
@@ -27,7 +27,7 @@ export async function createRoom(hostUser) {
     intensity: 'fun',
     language: 'english'
   };
-  
+
   if (hostUser?.id) {
     payload.host_id = hostUser.id;
   }
@@ -133,7 +133,7 @@ export function subscribeToRoom(sessionId, callbacks) {
           .select('*')
           .eq('session_id', sessionId)
           .order('turn_order', { ascending: true });
-        
+
         if (data) onPlayersChange(data);
       }
     )
@@ -157,7 +157,7 @@ export async function updateRoomState(sessionId, updates) {
     .from('sessions')
     .update(updates)
     .eq('id', sessionId);
-    
+
   if (error) {
     console.error("Update failed:", error);
     throw new Error('Failed to sync game state.');

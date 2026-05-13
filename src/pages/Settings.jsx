@@ -215,25 +215,31 @@ export default function Settings() {
 
 function PreferenceToggle({ icon, title, active, onChange }) {
   return (
-    <div className="flex items-center justify-between p-5 bg-white/[0.02] rounded-3xl border border-white/5 group hover:border-white/10 transition-colors">
+    <div className="flex items-center justify-between p-5 bg-white/[0.02] rounded-3xl border border-white/5 group hover:border-white/20 hover:bg-white/[0.04] hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] transition-all duration-300">
       <div className="flex items-center gap-4">
         <div className={cn(
           "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500",
-          active ? "bg-white/10 shadow-[0_0_20px_rgba(255,255,255,0.05)]" : "bg-white/5"
+          active ? "bg-white/10 shadow-[0_0_20px_rgba(0,242,255,0.1)]" : "bg-white/5"
         )}>
           {icon}
         </div>
-        <span className="font-black text-[9px] tracking-[0.2em] text-white/40 uppercase">{title}</span>
+        <span className={cn(
+          "font-black text-[9px] tracking-[0.2em] uppercase transition-colors",
+          active ? "text-cyan-400" : "text-white/20 group-hover:text-white/40"
+        )}>{title}</span>
       </div>
       <button 
         onClick={onChange}
         className={cn(
-          "w-14 h-8 rounded-full p-1.5 transition-all duration-700 relative",
-          active ? "bg-cyan-500/40 border border-cyan-500/50" : "bg-white/5 border border-white/10"
+          "w-14 h-8 rounded-full p-1.5 transition-all duration-700 relative group/toggle",
+          active ? "bg-cyan-500/40 border border-cyan-500/50 shadow-[0_0_20px_rgba(0,242,255,0.2)]" : "bg-white/5 border border-white/10"
         )}
       >
         <motion.div 
-          className={cn("w-5 h-5 rounded-full shadow-lg", active ? "bg-white" : "bg-white/20")}
+          className={cn(
+            "w-5 h-5 rounded-full shadow-lg transition-all", 
+            active ? "bg-white" : "bg-white/20 group-hover/toggle:bg-white/40"
+          )}
           animate={{ x: active ? 22 : 0 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
         />

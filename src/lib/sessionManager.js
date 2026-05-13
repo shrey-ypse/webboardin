@@ -6,7 +6,8 @@ export async function createLocalSession({
   language,
   playlist,
   roundsPerGame,
-  hostId
+  hostId,
+  shuffledGames
 }) {
   const sessionCode = generateCode()
 
@@ -18,7 +19,8 @@ export async function createLocalSession({
       context,
       intensity,
       language,
-      playlist,
+      playlist: playlist,
+      shuffled_games: shuffledGames, // Adding this column
       rounds_per_game: roundsPerGame,
       status: 'active',
       host_id: hostId

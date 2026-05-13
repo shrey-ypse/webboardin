@@ -1,5 +1,70 @@
 import { supabase } from './supabase'
 
+const FALLBACK_PROMPTS = {
+  truth_or_dare: {
+    truth: [
+      "What's the most embarrassing thing you've done this week?",
+      "What's a secret you've never told anyone in this group?",
+      "Who here do you secretly find most annoying?",
+      "What's the biggest lie you've told your parents?",
+      "What's your most embarrassing childhood memory?"
+    ],
+    dare: [
+      "Do your best impression of someone in this group",
+      "Let the group go through your camera roll for 30 seconds",
+      "Call a random contact and sing Happy Birthday",
+      "Speak only in questions for the next 2 rounds",
+      "Show the last meme you sent to someone"
+    ]
+  },
+  never_have_i_ever: [
+    "Never have I ever lied to get out of plans",
+    "Never have I ever stalked someone's profile for more than an hour",
+    "Never have I ever sent a text to the wrong person",
+    "Never have I ever pretended to be busy to avoid someone",
+    "Never have I ever fallen asleep during an exam"
+  ],
+  would_you_rather: [
+    "Would you rather lose your phone or lose your wallet?",
+    "Would you rather always be 10 minutes late or 20 minutes early?",
+    "Would you rather know when you'll die or how you'll die?",
+    "Would you rather have unlimited money but no friends or best friends but no money?",
+    "Would you rather only eat your favourite food forever or never eat it again?"
+  ],
+  roast_roulette: [
+    "If [Player] was a meme which one would they be and why?",
+    "What would [Player]'s Wikipedia page say in the first sentence?",
+    "If [Player] was a food item what would they be and why?",
+    "What app best describes [Player]'s entire personality?",
+    "Write a one star Amazon review of [Player]"
+  ],
+  confession_box: [
+    "I have a folder of screenshots I should probably delete",
+    "I've memorized someone's schedule without meaning to",
+    "I've rehearsed conversations in my head that never happened",
+    "I've pretended to understand something I completely didn't",
+    "I've checked if someone was online then didn't message them"
+  ],
+  most_likely_to: [
+    "Most likely to become famous for something ridiculous",
+    "Most likely to accidentally text the wrong person something embarrassing",
+    "Most likely to still be awake at 4AM doing nothing",
+    "Most likely to start a business that actually works",
+    "Most likely to cry at a movie they said they wouldn't"
+  ]
+}
+
+function getFallbackPrompt(game, type = null) {
+  const pool = FALLBACK_PROMPTS[game]
+  if (!pool) return { prompt_text: "What's the most interesting thing about you that nobody knows?" }
+  if (game === 'truth_or_dare' && type) {
+    const prompts = pool[type] || pool.truth
+    return { prompt_text: prompts[Math.floor(Math.random() * prompts.length)] }
+  }
+  const prompts = Array.isArray(pool) ? pool : pool.truth
+  return { prompt_text: prompts[Math.floor(Math.random() * prompts.length)] }
+}
+
 export async function getNextPrompt({
   sessionId,
   game,
@@ -52,11 +117,7 @@ export async function getNextPrompt({
       .eq('language', language)
       .in('context', [context, 'all'])
 
-    // Filter premium prompts for non-premium modes
-    if (intensity !== 'chaos' && intensity !== 'unhinged') {
-      query = query.eq('is_premium', false)
-    }
-
+    // All prompts are now free
     // Filter by type for truth_or_dare
     if (type) {
       query = query.eq('type', type)
@@ -124,7 +185,7 @@ export async function getNextPrompt({
         });
       }
       
-      throw new Error('Critical: No prompts found after all fallbacks.');
+      return getFallbackPrompt(game, type);
     }
 
     // Step 4: Pick random prompt
@@ -151,7 +212,7 @@ export async function getNextPrompt({
 
   } catch (error) {
     console.error('Prompt engine error:', error)
-    throw error
+    return getFallbackPrompt(game, type)
   }
 }
 

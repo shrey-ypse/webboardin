@@ -9,3 +9,6 @@ scratch/
 .agent/
 .agents/
 .planning/
+
+.vercel
+.env*.local
