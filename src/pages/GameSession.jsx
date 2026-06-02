@@ -7,6 +7,8 @@ import { cn } from '../lib/helpers';
 import PassScreen from '../components/ui/PassScreen';
 import { sounds } from '../lib/audio';
 import { toast } from 'react-hot-toast';
+import { broadcastReaction } from '../lib/realtimeManager';
+import { updateRoomState } from '../lib/multiplayer';
 import { 
   ChevronRight, 
   SkipForward, 
@@ -39,22 +41,45 @@ const GameSession = () => {
     currentPlayerIndex, setCurrentPlayerIndex, 
     currentGameIndex, setCurrentGameIndex,
     currentRound, setCurrentRound,
-    settings 
+    settings,
+    currentUser,
+    isMultiplayer,
+    isHost,
+    gameState: contextGameState, setGameState: setContextGameState,
+    currentPrompt: contextPrompt, setCurrentPrompt: setContextPrompt,
+    currentRoastTarget: contextRoastTarget, setCurrentRoastTarget: setContextRoastTarget,
+    turnsTaken: contextTurnsTaken, setTurnsTaken: setContextTurnsTaken,
+    jokesSeen: contextJokesSeen, setJokesSeen: setContextJokesSeen,
+    skipsLeft: contextSkipsLeft, setSkipsLeft: setContextSkipsLeft,
+    syncMultiplayerState
   } = useSession();
 
+  // Local Component States (only used in local mode)
   const [currentPrompt, setCurrentPrompt] = useState(null);
   const [currentRoastTarget, setCurrentRoastTarget] = useState(null);
   const [gameState, setGameState] = useState('pass');
-  const [showChoice, setShowChoice] = useState(false);
-  const [selectedType, setSelectedType] = useState(null);
   const [skipsLeft, setSkipsLeft] = useState(3);
   const [jokesSeen, setJokesSeen] = useState(0);
   const [turnsTaken, setTurnsTaken] = useState(0);
+
+  // Synced Getters based on Multiplayer State
+  const displayGameState = isMultiplayer ? contextGameState : gameState;
+  const displayCurrentPrompt = isMultiplayer ? contextPrompt : currentPrompt;
+  const displayCurrentRoastTarget = isMultiplayer ? contextRoastTarget : currentRoastTarget;
+  const displayTurnsTaken = isMultiplayer ? contextTurnsTaken : turnsTaken;
+  const displayJokesSeen = isMultiplayer ? contextJokesSeen : jokesSeen;
+  const displaySkipsLeft = isMultiplayer ? contextSkipsLeft : skipsLeft;
+
+  const [showChoice, setShowChoice] = useState(false);
+  const [selectedType, setSelectedType] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showTransition, setShowTransition] = useState(false);
   const [isRevealing, setIsRevealing] = useState(false);
   const [cyclingTargets, setCyclingTargets] = useState(false);
   const [tempTargetName, setTempTargetName] = useState('');
+  
+  // Real-time floating emojis list
+  const [floatingEmojis, setFloatingEmojis] = useState([]);
 
   const isArcadeNight = session?.shuffled_games && session?.shuffled_games.length > 0;
 
@@ -68,14 +93,45 @@ const GameSession = () => {
   }, [isArcadeNight, session, currentGameIndex, currentRound, currentPlayerIndex, players]);
 
   const currentPlayer = players[currentPlayerIndex];
+  const isMyTurn = isMultiplayer ? (currentPlayer?.name === currentUser?.name) : true;
+
+  // React to status changes
+  useEffect(() => {
+    if (session?.status === 'completed') {
+      navigate('/session-end');
+    }
+  }, [session?.status, navigate]);
+
+  // Sync floating reactions
+  useEffect(() => {
+    const handleIncomingReaction = (e) => {
+      const { name, emoji } = e.detail;
+      const id = Math.random().toString();
+      setFloatingEmojis(prev => [...prev, { id, name, emoji, x: Math.random() * 80 + 10 }]);
+      setTimeout(() => {
+        setFloatingEmojis(prev => prev.filter(item => item.id !== id));
+      }, 2000);
+    };
+
+    window.addEventListener('multiplayer-reaction', handleIncomingReaction);
+    return () => window.removeEventListener('multiplayer-reaction', handleIncomingReaction);
+  }, []);
+
+  // Host Initial Failsafe Prompt Load
+  useEffect(() => {
+    if (!isMultiplayer) return;
+    if (isHost && displayGameState === 'setup' && currentGame !== 'truth_or_dare' && !displayCurrentPrompt) {
+      fetchPrompt();
+    }
+  }, [isMultiplayer, isHost, displayGameState, currentGame, displayCurrentPrompt]);
 
   useEffect(() => {
-    if (currentGameIndex > 0 && currentRound === 1 && gameState === 'pass') {
+    if (currentGameIndex > 0 && currentRound === 1 && displayGameState === 'pass' && !isMultiplayer) {
       setShowTransition(true);
     }
-  }, [currentGameIndex, currentRound]);
+  }, [currentGameIndex, currentRound, displayGameState, isMultiplayer]);
 
-  const fetchPrompt = async (game, type) => {
+  const fetchPrompt = async (game, type, customSyncFields = {}) => {
     setLoading(true);
     try {
       const activeGame = game || currentGame;
@@ -95,41 +151,52 @@ const GameSession = () => {
       const requiresTarget = newPrompt.prompt_text.includes('[Player]');
       const newRoastTarget = requiresTarget ? selectRoastTarget(players, currentPlayerIndex) : null;
       
-      if (newPrompt.is_custom) setJokesSeen(prev => prev + 1);
-      setTurnsTaken(prev => prev + 1);
-
-      if (activeGame === 'roast_roulette') {
-        setCyclingTargets(true);
-        sounds.tick();
-        // Dramatic cycling animation
-        let count = 0;
-        const interval = setInterval(() => {
-          setTempTargetName(players[Math.floor(Math.random() * players.length)].name);
-          count++;
-          if (count > 10) {
-            clearInterval(interval);
-            setCyclingTargets(false);
-            setCurrentPrompt(newPrompt);
-            setCurrentRoastTarget(newRoastTarget);
-            setGameState('active');
-            sounds.success();
-          }
-        }, 100);
+      if (isMultiplayer) {
+        await syncMultiplayerState({
+          currentPrompt: newPrompt,
+          currentRoastTarget: newRoastTarget,
+          gameState: 'active',
+          turnsTaken: displayTurnsTaken + 1,
+          jokesSeen: newPrompt.is_custom ? displayJokesSeen + 1 : displayJokesSeen,
+          ...customSyncFields
+        });
       } else {
-        if (type) {
-          setIsRevealing(true);
-          setTimeout(() => {
-            setIsRevealing(false);
+        if (newPrompt.is_custom) setJokesSeen(prev => prev + 1);
+        setTurnsTaken(prev => prev + 1);
+
+        if (activeGame === 'roast_roulette') {
+          setCyclingTargets(true);
+          sounds.tick();
+          // Dramatic cycling animation
+          let count = 0;
+          const interval = setInterval(() => {
+            setTempTargetName(players[Math.floor(Math.random() * players.length)].name);
+            count++;
+            if (count > 10) {
+              clearInterval(interval);
+              setCyclingTargets(false);
+              setCurrentPrompt(newPrompt);
+              setCurrentRoastTarget(newRoastTarget);
+              setGameState('active');
+              sounds.success();
+            }
+          }, 100);
+        } else {
+          if (type) {
+            setIsRevealing(true);
+            setTimeout(() => {
+              setIsRevealing(false);
+              setCurrentPrompt(newPrompt);
+              setCurrentRoastTarget(newRoastTarget);
+              setGameState('active');
+              setShowChoice(false);
+            }, 600);
+          } else {
             setCurrentPrompt(newPrompt);
             setCurrentRoastTarget(newRoastTarget);
             setGameState('active');
             setShowChoice(false);
-          }, 600);
-        } else {
-          setCurrentPrompt(newPrompt);
-          setCurrentRoastTarget(newRoastTarget);
-          setGameState('active');
-          setShowChoice(false);
+          }
         }
       }
 
@@ -147,40 +214,93 @@ const GameSession = () => {
   };
 
   const handleSkip = async () => {
-    if (skipsLeft > 0) {
-      if (currentPrompt?.id) {
-        await skipPrompt({ sessionId: session.id, promptId: currentPrompt.id });
+    if (displaySkipsLeft > 0) {
+      if (displayCurrentPrompt?.id) {
+        await skipPrompt({ sessionId: session.id, promptId: displayCurrentPrompt.id });
       }
-      setSkipsLeft(prev => prev - 1);
       
-      if (currentGame === 'truth_or_dare') {
-        setShowChoice(true);
-        setGameState('setup');
-        setCurrentPrompt(null);
+      const nextSkipsLeft = displaySkipsLeft - 1;
+      
+      if (isMultiplayer) {
+        if (currentGame === 'truth_or_dare') {
+          await syncMultiplayerState({
+            gameState: 'setup',
+            currentPrompt: null,
+            currentRoastTarget: null,
+            skipsLeft: nextSkipsLeft
+          });
+        } else {
+          fetchPrompt(currentGame, null, { skipsLeft: nextSkipsLeft });
+        }
       } else {
-        fetchPrompt();
+        setSkipsLeft(nextSkipsLeft);
+        if (currentGame === 'truth_or_dare') {
+          setShowChoice(true);
+          setGameState('setup');
+          setCurrentPrompt(null);
+        } else {
+          fetchPrompt();
+        }
       }
     } else {
       toast.error('PROTOCOL_OVERRIDE_FAILED: NO_SKIPS_REMAINING');
     }
   };
 
-  const handleNextTurn = () => {
+  const fetchAndSyncNextTurnPrompt = async (playerIdx, gameIdx, round, game) => {
+    try {
+      const newPrompt = await getNextPrompt({
+        sessionId: session.id,
+        game,
+        context: session.context,
+        intensity: session.intensity,
+        language: session?.language || 'english',
+        customPrompts
+      });
+
+      const requiresTarget = newPrompt.prompt_text.includes('[Player]');
+      const newRoastTarget = requiresTarget ? selectRoastTarget(players, playerIdx) : null;
+
+      await syncMultiplayerState({
+        currentPlayerIndex: playerIdx,
+        currentGameIndex: gameIdx,
+        currentRound: round,
+        gameState: 'active',
+        currentPrompt: newPrompt,
+        currentRoastTarget: newRoastTarget,
+        turnsTaken: displayTurnsTaken + 1,
+        jokesSeen: newPrompt.is_custom ? displayJokesSeen + 1 : displayJokesSeen
+      });
+    } catch (e) {
+      console.error("Fetch and sync prompt failed:", e);
+    }
+  };
+
+  const handleNextTurn = async () => {
     sounds.success();
     
+    let nextPlayerIndex;
+    let nextGameIndex = currentGameIndex;
+    let nextRound = currentRound;
+
+    const isLastPlayer = currentPlayerIndex === players.length - 1;
+
     if (isArcadeNight) {
-      const isLastPlayer = currentPlayerIndex === players.length - 1;
       const totalArcadeRounds = 6; // Fixed for Arcade Night
       
       if (isLastPlayer) {
         if (currentRound >= totalArcadeRounds) {
-          navigate('/session-end');
+          if (isMultiplayer) {
+            await updateRoomState(session.id, { status: 'completed' });
+          } else {
+            navigate('/session-end');
+          }
           return;
         }
-        setCurrentRound(prev => prev + 1);
-        setCurrentPlayerIndex(0);
+        nextRound = currentRound + 1;
+        nextPlayerIndex = 0;
       } else {
-        setCurrentPlayerIndex(prev => prev + 1);
+        nextPlayerIndex = currentPlayerIndex + 1;
       }
     } else {
       const isLastPlayer = currentPlayerIndex === players.length - 1;
@@ -190,34 +310,68 @@ const GameSession = () => {
       if (isLastPlayer) {
         if (isLastRoundOfGame) {
           if (isLastGame) {
-            navigate('/session-end');
+            if (isMultiplayer) {
+              await updateRoomState(session.id, { status: 'completed' });
+            } else {
+              navigate('/session-end');
+            }
             return;
           } else {
-            setCurrentGameIndex(prev => prev + 1);
-            setCurrentRound(1);
-            setCurrentPlayerIndex(0);
+            nextGameIndex = currentGameIndex + 1;
+            nextRound = 1;
+            nextPlayerIndex = 0;
           }
         } else {
-          setCurrentRound(prev => prev + 1);
-          setCurrentPlayerIndex(0);
+          nextRound = currentRound + 1;
+          nextPlayerIndex = 0;
         }
       } else {
-        setCurrentPlayerIndex(prev => prev + 1);
+        nextPlayerIndex = currentPlayerIndex + 1;
       }
     }
 
-    setGameState('pass');
-    setCurrentPrompt(null);
-    setCurrentRoastTarget(null);
+    if (isMultiplayer) {
+      const nextGame = isArcadeNight 
+        ? session.shuffled_games[((nextRound - 1) * players.length + nextPlayerIndex) % session.shuffled_games.length]
+        : session.playlist[nextGameIndex];
+
+      if (nextGame === 'truth_or_dare') {
+        await syncMultiplayerState({
+          currentPlayerIndex: nextPlayerIndex,
+          currentGameIndex: nextGameIndex,
+          currentRound: nextRound,
+          gameState: 'setup',
+          currentPrompt: null,
+          currentRoastTarget: null
+        });
+      } else {
+        await fetchAndSyncNextTurnPrompt(nextPlayerIndex, nextGameIndex, nextRound, nextGame);
+      }
+    } else {
+      setCurrentPlayerIndex(nextPlayerIndex);
+      setCurrentRound(nextRound);
+      setCurrentGameIndex(nextGameIndex);
+      setGameState('pass');
+      setCurrentPrompt(null);
+      setCurrentRoastTarget(null);
+    }
   };
 
   const handleReaction = async (r) => {
     sounds.tap();
     toast.success(`Vibe_Recorded: ${r.emoji}`, { icon: r.emoji, duration: 800 });
-    if (currentPrompt?.id) {
+
+    if (isMultiplayer) {
+      await broadcastReaction(session.id, {
+        name: currentUser.name,
+        emoji: r.emoji
+      });
+    }
+
+    if (displayCurrentPrompt?.id) {
       await recordReaction({
         sessionId: session.id,
-        promptId: currentPrompt.id,
+        promptId: displayCurrentPrompt.id,
         playerId: currentPlayer.id,
         reaction: r.label
       });
@@ -238,15 +392,74 @@ const GameSession = () => {
     );
   }
 
-  if (gameState === 'pass') {
+  if (displayGameState === 'pass') {
+    if (isMultiplayer && !isMyTurn) {
+      return (
+        <div className="min-h-screen bg-[#050507] text-white flex flex-col items-center justify-center p-6 relative overflow-hidden">
+          <div className="noise-overlay" />
+          <div className="fixed inset-0 mesh-gradient opacity-60 pointer-events-none" />
+          <div className="relative z-10 text-center space-y-6 max-w-md mx-auto">
+            <div className="flex justify-center gap-3">
+              {reactions.map((r, i) => (
+                <motion.button
+                  key={i}
+                  whileHover={{ scale: 1.15, y: -5 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => handleReaction(r)}
+                  className="w-12 h-12 cyber-card rounded-xl flex items-center justify-center text-xl animate-bounce"
+                  style={{ animationDelay: `${i * 0.1}s` }}
+                >
+                  {r.emoji}
+                </motion.button>
+              ))}
+            </div>
+            <div className="w-24 h-24 rounded-[36px] bg-white/[0.02] border border-cyan-500/20 flex items-center justify-center text-5xl mx-auto shadow-[0_0_50px_rgba(0,242,255,0.15)] animate-pulse">
+              {currentPlayer?.avatar_emoji || '🎮'}
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-black uppercase tracking-widest text-cyan-400">TURN_TRANSITION</h2>
+              <p className="text-sm font-black text-white/60 uppercase tracking-widest leading-relaxed">
+                Waiting for <span className="text-white text-base font-black">{currentPlayer?.name}</span> to start their turn...
+              </p>
+            </div>
+            <div className="w-12 h-[1px] bg-cyan-500/30 mx-auto" />
+            <p className="text-[8px] font-black text-white/20 uppercase tracking-[0.4em] animate-pulse">PROTOCOL_SYNC_ACTIVE</p>
+          </div>
+          
+          {/* Floating emojis overlay */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">
+            {floatingEmojis.map(emoji => (
+              <motion.div
+                key={emoji.id}
+                initial={{ y: '100vh', x: `${emoji.x}%`, opacity: 1, scale: 0.8 }}
+                animate={{ y: '-10vh', opacity: 0, scale: 1.5 }}
+                transition={{ duration: 2, ease: "easeOut" }}
+                className="absolute text-4xl select-none"
+              >
+                {emoji.emoji}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <PassScreen 
         player={players[currentPlayerIndex]} 
         game={currentGame}
         onReady={() => {
           if (currentGame === 'truth_or_dare') {
-            setShowChoice(true);
-            setGameState('setup');
+            if (isMultiplayer) {
+              syncMultiplayerState({
+                gameState: 'setup',
+                currentPrompt: null,
+                currentRoastTarget: null
+              });
+            } else {
+              setShowChoice(true);
+              setGameState('setup');
+            }
           } else {
             fetchPrompt();
           }
@@ -348,42 +561,74 @@ const GameSession = () => {
       {/* Main Core */}
       <main className="flex-1 flex flex-col justify-center py-8 relative z-10">
         <AnimatePresence mode="wait">
-          {gameState === 'setup' && showChoice && (
-            <motion.div 
-              key="choice"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.1 }}
-              className="grid grid-cols-1 gap-6 max-w-xl mx-auto w-full"
-            >
-              <ChoiceButton 
-                onClick={() => handleChoice('truth')}
-                icon="💭" 
-                title="TRUTH_LINK" 
-                desc="Unfiltered honesty required."
-                color="from-cyan-500 to-blue-600"
-                isRevealing={isRevealing}
-              />
-              <ChoiceButton 
-                onClick={() => handleChoice('dare')}
-                icon="🎯" 
-                title="DARE_OVERRIDE" 
-                desc="Absolute chaos guaranteed."
-                color="from-magenta-500 to-red-600"
-                isRevealing={isRevealing}
-              />
-            </motion.div>
+          {displayGameState === 'setup' && (
+            isMyTurn ? (
+              <motion.div 
+                key="choice"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.1 }}
+                className="grid grid-cols-1 gap-6 max-w-xl mx-auto w-full"
+              >
+                <ChoiceButton 
+                  onClick={() => handleChoice('truth')}
+                  icon="💭" 
+                  title="TRUTH_LINK" 
+                  desc="Unfiltered honesty required."
+                  color="from-cyan-500 to-blue-600"
+                  isRevealing={isRevealing}
+                />
+                <ChoiceButton 
+                  onClick={() => handleChoice('dare')}
+                  icon="🎯" 
+                  title="DARE_OVERRIDE" 
+                  desc="Absolute chaos guaranteed."
+                  color="from-magenta-500 to-red-600"
+                  isRevealing={isRevealing}
+                />
+              </motion.div>
+            ) : (
+              <motion.div 
+                key="waiting-choice"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.1 }}
+                className="flex flex-col items-center text-center space-y-6 max-w-md mx-auto relative z-10"
+              >
+                <div className="flex justify-center gap-3">
+                  {reactions.map((r, i) => (
+                    <motion.button
+                      key={i}
+                      whileHover={{ scale: 1.15, y: -5 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={() => handleReaction(r)}
+                      className="w-12 h-12 cyber-card rounded-xl flex items-center justify-center text-xl"
+                    >
+                      {r.emoji}
+                    </motion.button>
+                  ))}
+                </div>
+                <div className="w-20 h-20 border-4 border-magenta-500 border-t-transparent rounded-full animate-spin cyber-glow-magenta" />
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black uppercase tracking-widest text-magenta-500">SELECTION_IN_PROGRESS</h3>
+                  <p className="text-sm font-black text-white/60 uppercase tracking-widest">
+                    Waiting for <span className="text-white text-base font-black">{currentPlayer?.name}</span> to choose Truth or Dare...
+                  </p>
+                </div>
+              </motion.div>
+            )
           )}
 
-          {gameState === 'active' && currentPrompt && (
+          {displayGameState === 'active' && displayCurrentPrompt && (
             <motion.div
               key="prompt"
               initial={{ opacity: 0, scale: 0.8, rotateX: 20 }}
               animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-              drag="x"
+              drag={isMyTurn ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               onDragEnd={(e, info) => {
-                if (info.offset.x > 100 && skipsLeft > 0) {
+                if (!isMyTurn) return;
+                if (info.offset.x > 100 && displaySkipsLeft > 0) {
                   handleSkip();
                   if (navigator.vibrate) navigator.vibrate(50);
                 }
@@ -399,11 +644,11 @@ const GameSession = () => {
                 currentGame === 'truth_or_dare' ? "bg-gradient-to-br from-cyan-500 via-blue-500 to-magenta-500" :
                 currentGame === 'roast_roulette' ? "bg-gradient-to-br from-magenta-500 via-red-500 to-orange-500" :
                 "bg-gradient-to-br from-green-500 via-cyan-500 to-blue-500",
-                (45 + (turnsTaken * 2.5)) > 80 && "animate-pulse"
+                (45 + (displayTurnsTaken * 2.5)) > 80 && "animate-pulse"
               )} />
               
               {/* High Intensity Glitch Layer */}
-              {(45 + (turnsTaken * 2.5)) > 70 && (
+              {(45 + (displayTurnsTaken * 2.5)) > 70 && (
                 <div className="absolute inset-0 noise-overlay opacity-20 animate-pulse pointer-events-none" />
               )}
               
@@ -412,7 +657,7 @@ const GameSession = () => {
                   <div className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-[0.4em] text-white/30">
                     {currentGame?.replace(/_/g, ' ')}
                   </div>
-                  {(currentRoastTarget || cyclingTargets) && (
+                  {(displayCurrentRoastTarget || cyclingTargets) && (
                     <motion.div 
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
@@ -425,7 +670,7 @@ const GameSession = () => {
                         "text-4xl md:text-6xl font-black text-white tracking-tighter truncate max-w-[90vw] transition-colors duration-300",
                         cyclingTargets ? "text-white/40 italic" : "text-magenta-500 cyber-glow-magenta"
                       )}>
-                        {cyclingTargets ? tempTargetName : currentRoastTarget?.name}
+                        {cyclingTargets ? tempTargetName : displayCurrentRoastTarget?.name}
                       </h3>
                     </motion.div>
                   )}
@@ -443,31 +688,31 @@ const GameSession = () => {
                       <span className="opacity-20">LOCKED_IN</span>
                     </div>
                   ) : (
-                    currentGame === 'would_you_rather' && currentPrompt.prompt_text.toLowerCase().includes(' or ') ? (() => {
-                      const parts = currentPrompt.prompt_text.split(/ or /i);
+                    currentGame === 'would_you_rather' && displayCurrentPrompt.prompt_text.toLowerCase().includes(' or ') ? (() => {
+                      const parts = displayCurrentPrompt.prompt_text.split(/ or /i);
                       const opt1 = parts[0]?.replace(/would you rather /i, '').trim();
                       const opt2 = parts.slice(1).join(' or ').trim();
                       return (
                         <span className="flex flex-col gap-6">
-                          <span>{opt1.replaceAll('[Player]', currentRoastTarget?.name || 'them')}</span>
+                          <span>{opt1.replaceAll('[Player]', displayCurrentRoastTarget?.name || 'them')}</span>
                           <span className="text-xl text-magenta-500 font-black uppercase tracking-[0.5em]">OR</span>
-                          <span>{opt2.replaceAll('[Player]', currentRoastTarget?.name || 'them')}</span>
+                          <span>{opt2.replaceAll('[Player]', displayCurrentRoastTarget?.name || 'them')}</span>
                         </span>
                       );
                     })() : (
-                      currentPrompt.prompt_text.replaceAll('[Player]', currentRoastTarget?.name || 'them')
+                      displayCurrentPrompt.prompt_text.replaceAll('[Player]', displayCurrentRoastTarget?.name || 'them')
                     )
                   )}
                 </motion.p>
                 
                 <div className="flex flex-col items-center gap-2 pt-12">
                    <span className="text-[8px] font-black uppercase tracking-widest text-white/20 mb-2">Override_Capacity</span>
-                   {skipsLeft > 0 ? (
+                   {displaySkipsLeft > 0 ? (
                       <div className="flex gap-2">
                         {[...Array(3)].map((_, i) => (
                           <div key={i} className={cn(
                             "w-1.5 h-6 rounded-full transition-all duration-500",
-                            i < skipsLeft ? "bg-cyan-500 shadow-[0_0_10px_rgba(0,242,255,0.5)]" : "bg-white/10"
+                            i < displaySkipsLeft ? "bg-cyan-500 shadow-[0_0_10px_rgba(0,242,255,0.5)]" : "bg-white/10"
                           )} />
                         ))}
                       </div>
@@ -497,7 +742,7 @@ const GameSession = () => {
       {/* Interaction Bar */}
       <footer className="pb-safe pt-4 pb-8 space-y-6 relative z-10">
         <AnimatePresence>
-          {gameState === 'active' && !loading && (
+          {displayGameState === 'active' && !loading && (
             <motion.div 
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
@@ -518,31 +763,89 @@ const GameSession = () => {
                 ))}
               </div>
 
-              <div className="flex gap-3 h-20">
-                <button
-                  onClick={handleSkip}
-                  disabled={skipsLeft === 0}
-                  className={cn("flex-1 cyber-card rounded-[24px] font-black text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white transition-all flex flex-col items-center justify-center gap-1", skipsLeft === 0 && "opacity-30 cursor-not-allowed")}
-                >
-                  <SkipForward className="w-4 h-4" /> 
-                  <span>Override ({skipsLeft})</span>
-                </button>
-                <button
-                  onClick={handleNextTurn}
-                  className="flex-[2] relative overflow-hidden bg-white text-black rounded-[24px] font-black text-[12px] uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(255,255,255,0.15)] transition-all active:scale-95 flex items-center justify-center gap-2 group"
-                >
-                  <motion.div 
-                    animate={{ x: ['-100%', '200%'] }}
-                    transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-                    className="absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-black/5 to-transparent skew-x-12"
-                  />
-                  <span className="relative z-10">Commit_Turn</span> <ChevronRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </div>
+              {isMultiplayer ? (
+                <div className="flex gap-3 h-20 w-full items-center justify-center">
+                  {/* Skip (Override) Button - only show if isMyTurn */}
+                  {isMyTurn && (
+                    <button
+                      onClick={handleSkip}
+                      disabled={displaySkipsLeft === 0}
+                      className={cn("flex-1 h-full cyber-card rounded-[24px] font-black text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white transition-all flex flex-col items-center justify-center gap-1", displaySkipsLeft === 0 && "opacity-30 cursor-not-allowed")}
+                    >
+                      <SkipForward className="w-4 h-4" /> 
+                      <span>Override ({displaySkipsLeft})</span>
+                    </button>
+                  )}
+                  
+                  {/* Commit Turn Button for Host, otherwise status text */}
+                  {isHost ? (
+                    <button
+                      onClick={handleNextTurn}
+                      className={cn(
+                        "relative overflow-hidden bg-white text-black rounded-[24px] font-black text-[12px] uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(255,255,255,0.15)] transition-all active:scale-95 flex items-center justify-center gap-2 group h-full",
+                        isMyTurn ? "flex-[2]" : "w-full"
+                      )}
+                    >
+                      <motion.div 
+                        animate={{ x: ['-100%', '200%'] }}
+                        transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                        className="absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-black/5 to-transparent skew-x-12"
+                      />
+                      <span className="relative z-10">Commit_Turn</span> <ChevronRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
+                    </button>
+                  ) : (
+                    <div className={cn(
+                      "h-full bg-white/5 border border-white/10 rounded-[24px] flex items-center justify-center px-6",
+                      isMyTurn ? "flex-[2]" : "w-full"
+                    )}>
+                      <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40 animate-pulse text-center">
+                        Waiting for Host to advance...
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex gap-3 h-20">
+                  <button
+                    onClick={handleSkip}
+                    disabled={displaySkipsLeft === 0}
+                    className={cn("flex-1 cyber-card rounded-[24px] font-black text-[8px] uppercase tracking-[0.3em] text-white/30 hover:text-white transition-all flex flex-col items-center justify-center gap-1", displaySkipsLeft === 0 && "opacity-30 cursor-not-allowed")}
+                  >
+                    <SkipForward className="w-4 h-4" /> 
+                    <span>Override ({displaySkipsLeft})</span>
+                  </button>
+                  <button
+                    onClick={handleNextTurn}
+                    className="flex-[2] relative overflow-hidden bg-white text-black rounded-[24px] font-black text-[12px] uppercase tracking-[0.4em] shadow-[0_20px_40px_rgba(255,255,255,0.15)] transition-all active:scale-95 flex items-center justify-center gap-2 group"
+                  >
+                    <motion.div 
+                      animate={{ x: ['-100%', '200%'] }}
+                      transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                      className="absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-black/5 to-transparent skew-x-12"
+                    />
+                    <span className="relative z-10">Commit_Turn</span> <ChevronRight className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
       </footer>
+
+      {/* Floating emojis overlay */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden z-50">
+        {floatingEmojis.map(emoji => (
+          <motion.div
+            key={emoji.id}
+            initial={{ y: '100vh', x: `${emoji.x}%`, opacity: 1, scale: 0.8 }}
+            animate={{ y: '-10vh', opacity: 0, scale: 1.5 }}
+            transition={{ duration: 2, ease: "easeOut" }}
+            className="absolute text-4xl select-none"
+          >
+            {emoji.emoji}
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 };

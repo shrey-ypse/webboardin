@@ -13,7 +13,9 @@ import {
   Zap,
   Lock,
   Power,
-  Activity
+  Activity,
+  UserPlus,
+  QrCode
 } from 'lucide-react';
 import { cn } from '../lib/helpers';
 
@@ -71,6 +73,34 @@ export default function Dashboard() {
         resetSession();
         navigate('/pick-game', { state: { from: 'pick' } });
       }
+    },
+    {
+      id: 'create-room',
+      title: 'CREATE ROOM',
+      subtitle: 'Host Multiplayer',
+      desc: 'Create an online lobby and invite remote players',
+      icon: <Users className="w-12 h-12 text-cyan-400" />,
+      color: 'from-cyan-500/20 via-violet-600/10 to-transparent',
+      border: 'border-cyan-400/30 hover:border-cyan-400 shadow-[0_0_50px_rgba(0,242,255,0.1)]',
+      glow: 'group-hover:shadow-[0_0_80px_rgba(0,242,255,0.2)]',
+      onClick: () => {
+        resetSession();
+        navigate('/create-room');
+      }
+    },
+    {
+      id: 'join-room',
+      title: 'JOIN ROOM',
+      subtitle: 'Join Multiplayer',
+      desc: 'Enter a 6-character room code or scan a host QR code',
+      icon: <QrCode className="w-12 h-12 text-magenta-400" />,
+      color: 'from-magenta-500/20 via-purple-600/10 to-transparent',
+      border: 'border-magenta-400/30 hover:border-magenta-400 shadow-[0_0_50px_rgba(255,0,234,0.1)]',
+      glow: 'group-hover:shadow-[0_0_80px_rgba(255,0,234,0.2)]',
+      onClick: () => {
+        resetSession();
+        navigate('/join-room');
+      }
     }
   ];
 
@@ -116,7 +146,8 @@ export default function Dashboard() {
              </button>
              <button 
                onClick={handleTerminate}
-               className="w-12 h-12 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center text-red-500/50 hover:bg-red-500 hover:text-white transition-all active:scale-95"
+               className="w-12 h-12 bg-white/5 border border-white/10 rounded-xl flex items-center justify-center text-white/20 hover:bg-red-500/20 hover:text-red-400 transition-all active:scale-95"
+               title="Terminate Session"
              >
                <Power className="w-5 h-5" />
              </button>

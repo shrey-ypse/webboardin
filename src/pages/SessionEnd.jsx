@@ -8,19 +8,120 @@ import { toast } from 'react-hot-toast';
 import { cn, calculateAwards } from '../lib/helpers';
 import ShareModal from '../components/ui/ShareModal';
 import { sounds } from '../lib/audio';
+import { supabase } from '../lib/supabase';
+
+function calculateRealAwards(players, reactions) {
+  if (!players || players.length === 0) return [];
+
+  const awardsPool = [
+    { title: 'The Chaos Maker', icon: '🔥', desc: 'Received the most Fire reactions.' },
+    { title: 'Stone Cold', icon: '💀', desc: 'Received the most Dead reactions.' },
+    { title: 'Vibe Magnet', icon: '❤️', desc: 'Received the most Love reactions.' },
+    { title: 'Cringe Overlord', icon: '😬', desc: 'Received the most Cringe reactions.' }
+  ];
+
+  // Count reactions per player
+  const counts = {};
+  players.forEach(p => {
+    counts[p.id] = { fire: 0, dead: 0, love: 0, cringe: 0 };
+  });
+
+  reactions.forEach(r => {
+    if (counts[r.player_id]) {
+      counts[r.player_id][r.reaction] = (counts[r.player_id][r.reaction] || 0) + 1;
+    }
+  });
+
+  return players.map((p, idx) => {
+    const pCounts = counts[p.id] || { fire: 0, dead: 0, love: 0, cringe: 0 };
+    let maxCat = 'fire';
+    let maxVal = -1;
+    Object.keys(pCounts).forEach(cat => {
+      if (pCounts[cat] > maxVal) {
+        maxVal = pCounts[cat];
+        maxCat = cat;
+      }
+    });
+
+    let selectedAward;
+    if (maxVal > 0) {
+      if (maxCat === 'fire') selectedAward = awardsPool[0];
+      else if (maxCat === 'dead') selectedAward = awardsPool[1];
+      else if (maxCat === 'love') selectedAward = awardsPool[2];
+      else selectedAward = awardsPool[3];
+    } else {
+      selectedAward = awardsPool[idx % awardsPool.length];
+    }
+
+    return {
+      ...p,
+      award: selectedAward
+    };
+  });
+}
 
 const SessionEnd = () => {
   const navigate = useNavigate();
-  const { session, players, turnsTaken, jokesSeen, resetSession } = useSession();
+  const { session, players, turnsTaken, jokesSeen, resetSession, isMultiplayer, currentUser } = useSession();
   const [awards, setAwards] = useState([]);
+  const [dbStats, setDbStats] = useState({ turnsTaken, jokesSeen });
 
   useEffect(() => {
-    if (session?.id) {
+    if (!session?.id) return;
+
+    const fetchSessionData = async () => {
+      if (isMultiplayer) {
+        try {
+          const { data: playersData } = await supabase
+            .from('players')
+            .select('*')
+            .eq('session_id', session.id)
+            .order('turn_order', { ascending: true });
+
+          const { data: reactionsData } = await supabase
+            .from('prompt_reactions')
+            .select('*')
+            .eq('session_id', session.id);
+
+          const { data: gameStateData } = await supabase
+            .from('game_state')
+            .select('*')
+            .eq('session_id', session.id)
+            .single();
+
+          const activePlayers = playersData || players;
+          const stateData = gameStateData?.state_data || {};
+          
+          setDbStats({
+            turnsTaken: stateData.turnsTaken || turnsTaken,
+            jokesSeen: stateData.jokesSeen || jokesSeen
+          });
+
+          const computedAwards = calculateRealAwards(activePlayers, reactionsData || []);
+          setAwards(computedAwards);
+        } catch (err) {
+          console.error("Failed to fetch final session stats:", err);
+          setAwards(calculateAwards(players));
+        }
+      } else {
+        setAwards(calculateAwards(players));
+      }
+    };
+
+    if (!isMultiplayer || session.host_id === currentUser?.id) {
       completeSession(session.id);
-      setAwards(calculateAwards(players));
-      sounds.success();
     }
-  }, [session, players]);
+    fetchSessionData();
+    sounds.success();
+  }, [session, players, isMultiplayer, currentUser]);
+
+  // Automatic Lobby Sync for Guest players
+  useEffect(() => {
+    if (isMultiplayer && session?.status === 'setup') {
+      toast.success("Host restarted the session!");
+      navigate('/online-lobby');
+    }
+  }, [session?.status, isMultiplayer, navigate]);
 
   const [isShareOpen, setIsShareOpen] = useState(false);
 
@@ -29,8 +130,60 @@ const SessionEnd = () => {
     setIsShareOpen(true);
   };
 
-  const handleRestart = () => {
+  const handleRestart = async () => {
     sounds.success();
+    if (isMultiplayer) {
+      if (session?.host_id === currentUser?.id) {
+        try {
+          await supabase
+            .from('game_state')
+            .update({
+              current_prompt_id: null,
+              current_player_id: null,
+              state_data: {
+                currentPlayerIndex: 0,
+                currentGameIndex: 0,
+                currentRound: 1,
+                gameState: 'setup',
+                turnsTaken: 0,
+                jokesSeen: 0,
+                skipsLeft: 3,
+                currentPrompt: null,
+                currentRoastTarget: null
+              },
+              updated_at: new Date().toISOString()
+            })
+            .eq('session_id', session.id);
+
+          await supabase
+            .from('sessions')
+            .update({ status: 'setup' })
+            .eq('id', session.id);
+
+        } catch (err) {
+          console.error("Failed to reset session:", err);
+          toast.error("Failed to reset session status.");
+        }
+      }
+      navigate('/online-lobby');
+    } else {
+      resetSession();
+      navigate('/dashboard');
+    }
+  };
+
+  const handleDashboard = async () => {
+    sounds.tap();
+    if (isMultiplayer && session && currentUser) {
+      try {
+        await supabase
+          .from('players')
+          .delete()
+          .match({ session_id: session.id, name: currentUser.name });
+      } catch (err) {
+        console.error(err);
+      }
+    }
     resetSession();
     navigate('/dashboard');
   };
@@ -145,10 +298,7 @@ const SessionEnd = () => {
               <RotateCcw className="w-4 h-4 text-cyan-400" /> Re-Sync
             </button>
             <button 
-              onClick={() => {
-                resetSession();
-                navigate('/dashboard');
-              }}
+              onClick={handleDashboard}
               className="h-16 cyber-card rounded-2xl font-black text-[9px] uppercase tracking-[0.4em] flex items-center justify-center gap-3 hover:bg-white/[0.05] transition-all"
             >
               <Home className="w-4 h-4 text-magenta-400" /> Dashboard

@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Zap, Shield, Flame, Skull, ChevronRight, ArrowLeft, Lock } from 'lucide-react';
 import { useSession } from '../context/SessionContext';
+import { updateRoomState } from '../lib/multiplayer';
 import { cn } from '../lib/helpers';
 import { sounds } from '../lib/audio';
 import { toast } from 'react-hot-toast';
@@ -70,7 +71,7 @@ const EXAMPLE_PROMPTS = {
 export default function VibeSelection() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSession } = useSession();
+  const { session, setSession } = useSession();
   const [selected, setSelected] = useState('fun');
   const [showPremium, setShowPremium] = useState(false);
 
@@ -81,14 +82,25 @@ export default function VibeSelection() {
     sounds.tap();
   };
 
-  const handleExecute = () => {
+  const handleExecute = async () => {
     sounds.success();
+    const isOnline = session?.mode === 'online';
+
     setSession(prev => ({
       ...prev,
-      intensity: selected,
-      mode: from === 'arcade' ? 'arcade_night' : 'pick_a_game'
+      intensity: selected
     }));
-    navigate('/players', { state: { from } });
+
+    if (isOnline) {
+      try {
+        await updateRoomState(session.id, { intensity: selected });
+      } catch (err) {
+        console.error(err);
+      }
+      navigate(from === 'arcade' ? '/playlist' : '/pick-game', { state: { fromOnline: true } });
+    } else {
+      navigate('/players', { state: { from } });
+    }
   };
 
   return (

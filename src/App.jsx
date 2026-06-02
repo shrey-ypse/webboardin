@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { SessionProvider } from './context/SessionContext';
+import { MultiplayerProvider } from './context/MultiplayerContext';
 import { AnimatePresence, motion } from 'framer-motion';
 
 // Pages
@@ -16,16 +17,22 @@ import PickGame from './pages/PickGame';
 import GameSession from './pages/GameSession';
 import SessionEnd from './pages/SessionEnd';
 import Settings from './pages/Settings';
+import CreateRoom from './pages/CreateRoom';
+import JoinRoom from './pages/JoinRoom';
+import OnlineLobby from './pages/OnlineLobby';
 import SystemGuide from './components/ui/SystemGuide';
+import FeedbackBanner from './components/ui/FeedbackBanner';
 import { useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
 function App() {
   return (
     <SessionProvider>
-      <Router>
-        <AppContent />
-      </Router>
+      <MultiplayerProvider>
+        <Router>
+          <AppContent />
+        </Router>
+      </MultiplayerProvider>
     </SessionProvider>
   );
 }
@@ -71,6 +78,32 @@ function LoadingOverlay() {
   );
 }
 
+function ReconnectOverlay() {
+  const { isMultiplayer, connectionStatus } = useSession();
+  
+  if (!isMultiplayer || (connectionStatus !== 'CONNECTING' && connectionStatus !== 'DISCONNECTED')) {
+    return null;
+  }
+  
+  return (
+    <div className="fixed inset-0 z-[300] bg-[#050507]/90 backdrop-blur-md flex flex-col items-center justify-center pointer-events-auto">
+      <div className="absolute inset-0 noise-overlay opacity-20" />
+      <div className="relative z-10 text-center space-y-6 max-w-sm px-6">
+        <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto cyber-glow-cyan" />
+        <div className="space-y-2">
+          <h2 className="text-xl font-black uppercase tracking-widest text-cyan-400">CONNECTION_LOST</h2>
+          <p className="text-xs font-black text-white/60 uppercase tracking-widest leading-relaxed">
+            Re-establishing neural link with Supabase Orbit...
+          </p>
+        </div>
+        <p className="text-[8px] font-mono text-cyan-500/40 uppercase tracking-[0.3em] animate-pulse">
+          STATUS: {connectionStatus}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function AppContent() {
   const location = useLocation();
   const page = location.pathname.substring(1) || 'landing';
@@ -78,7 +111,9 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-[#0A0A0F] text-white selection:bg-indigo-500/30 overflow-x-hidden">
       <LoadingOverlay />
+      <ReconnectOverlay />
       <SystemGuide page={page} />
+      <FeedbackBanner />
       <AnimatePresence mode="wait">
             <Routes>
               <Route path="/" element={<Landing />} />
@@ -92,6 +127,9 @@ function AppContent() {
               <Route path="/session" element={<GameSession />} />
               <Route path="/session-end" element={<SessionEnd />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/create-room" element={<CreateRoom />} />
+              <Route path="/join-room" element={<JoinRoom />} />
+              <Route path="/online-lobby" element={<OnlineLobby />} />
             </Routes>
           </AnimatePresence>
           <Toaster 

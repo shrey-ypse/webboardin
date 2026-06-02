@@ -25,7 +25,7 @@ import { sounds } from '../lib/audio';
 
 export default function Settings() {
   const navigate = useNavigate();
-  const { currentUser, setCurrentUser, settings, setSettings, terminateSession } = useSession();
+  const { currentUser, setCurrentUser, settings, setSettings, terminateSession, logout } = useSession();
 
   const [name, setName] = useState(currentUser?.name || '');
   const [avatar, setAvatar] = useState(currentUser?.avatar_emoji || '😎');
@@ -199,13 +199,28 @@ export default function Settings() {
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.98 }}
             onClick={handleTerminate}
-            className="w-full h-24 bg-red-500/10 border border-red-500/20 text-red-500 rounded-[40px] font-black text-xl flex items-center justify-center gap-4 transition-all hover:bg-red-500 hover:text-white group relative overflow-hidden"
+            className="w-full h-24 bg-white/5 border border-white/10 text-white/60 rounded-[40px] font-black text-xl flex items-center justify-center gap-4 transition-all hover:bg-white hover:text-black group relative overflow-hidden mb-6"
           >
             <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-10 transition-opacity" />
             <Power className="w-8 h-8 group-hover:rotate-90 transition-transform duration-500" /> 
-            <span className="tracking-[0.2em]">TERMINATE_ALL_PROTOCOLS</span>
+            <span className="tracking-[0.2em]">TERMINATE_SESSION</span>
           </motion.button>
-          <p className="text-center mt-6 text-[8px] font-black uppercase tracking-[0.5em] text-white/10">WARNING: This action purges all session and user data from local memory.</p>
+
+          <motion.button 
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              if (window.confirm("PURGE_IDENTITY_DATA_AND_LOGOUT?")) {
+                logout();
+                navigate('/');
+              }
+            }}
+            className="w-full h-20 bg-red-500/10 border border-red-500/20 text-red-500 rounded-[40px] font-black text-sm flex items-center justify-center gap-4 transition-all hover:bg-red-500 hover:text-white group relative overflow-hidden"
+          >
+            <LogOut className="w-5 h-5" /> 
+            <span className="tracking-[0.2em]">LOGOUT_PROFILE</span>
+          </motion.button>
+          <p className="text-center mt-6 text-[8px] font-black uppercase tracking-[0.5em] text-white/10">WARNING: Terminating session keeps your profile. Logging out purges EVERYTHING.</p>
         </div>
 
       </main>

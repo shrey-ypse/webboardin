@@ -43,9 +43,9 @@ const Setup = () => {
           language: lang,
           context: context
         });
-        navigate('/players');
+        navigate('/vibe-selection', { state: { from: location.state?.from || 'arcade' } });
       } catch (err) {
-        navigate('/players');
+        navigate('/vibe-selection', { state: { from: location.state?.from || 'arcade' } });
       }
     } else {
       navigate('/vibe-selection', { state: { from: location.state?.from || 'arcade' } });

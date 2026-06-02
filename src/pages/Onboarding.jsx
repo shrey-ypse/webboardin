@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession } from '../context/SessionContext';
 import { ArrowRight, ShieldCheck, Sparkles, Zap, Lock } from 'lucide-react';
@@ -16,6 +16,7 @@ export default function Onboarding() {
   const [selectedAvatar, setSelectedAvatar] = useState(AVATARS[0]);
   const { setCurrentUser } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleEnter = (e) => {
     e.preventDefault();
@@ -26,7 +27,9 @@ export default function Onboarding() {
     const user = { id: userId, name: name.trim(), avatar_emoji: selectedAvatar };
     setCurrentUser(user);
     localStorage.setItem('vibe_vault_user', JSON.stringify(user));
-    navigate('/dashboard');
+    
+    const nextTarget = location.state?.next || '/dashboard';
+    navigate(nextTarget);
   };
 
   return (

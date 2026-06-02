@@ -18,14 +18,11 @@ export default function Landing() {
         const user = JSON.parse(savedUser);
         if (!user.id) user.id = crypto.randomUUID();
         setCurrentUser(user);
-        // If logged in, still show the cool init sequence but navigate after
-        const timer = setTimeout(() => navigate('/dashboard'), 3000);
-        return () => clearTimeout(timer);
       } catch (e) {
         localStorage.removeItem('vibe_vault_user');
       }
     }
-  }, [navigate, setCurrentUser]);
+  }, [setCurrentUser]);
 
   useEffect(() => {
     const stages = ["SCANNING_ENVIRONMENT", "DETECTING_SQUAD", "ENCRYPTING_VAULT", "READY_FOR_OVERRIDE"];
@@ -102,7 +99,15 @@ export default function Landing() {
           className="flex flex-col items-center gap-10 mt-8 w-full"
         >
           <button 
-            onClick={() => !isInitializing && navigate('/onboarding')}
+            onClick={() => {
+              if (!isInitializing) {
+                if (localStorage.getItem('vibe_vault_user')) {
+                  navigate('/dashboard');
+                } else {
+                  navigate('/onboarding');
+                }
+              }
+            }}
             disabled={isInitializing}
             className={cn(
               "group relative w-full h-24 bg-white text-black rounded-[48px] font-black text-2xl uppercase tracking-[0.2em]",
@@ -116,12 +121,54 @@ export default function Landing() {
               className="absolute inset-0 bg-white/20 rounded-[48px] blur-xl group-hover:bg-cyan-500/30" 
             />
             <span className="relative z-10 flex items-center justify-center gap-4">
-              START_SESSION 
+              {localStorage.getItem('vibe_vault_user') ? 'ENTER_VAULT (LOCAL)' : 'START_SESSION'}
               <div className="w-10 h-10 rounded-full bg-black/5 flex items-center justify-center group-hover:translate-x-2 transition-transform">
                 <ChevronRight className="w-8 h-8" />
               </div>
             </span>
           </button>
+
+          <div className="flex gap-4 w-full">
+            <button
+              onClick={() => {
+                if (!isInitializing) {
+                  if (localStorage.getItem('vibe_vault_user')) {
+                    navigate('/create-room');
+                  } else {
+                    navigate('/onboarding', { state: { next: '/create-room' } });
+                  }
+                }
+              }}
+              disabled={isInitializing}
+              className={cn(
+                "flex-1 h-16 border border-cyan-500/30 text-cyan-400 hover:border-cyan-400 bg-cyan-500/5 rounded-2xl font-black text-xs uppercase tracking-[0.2em]",
+                "transition-all duration-500 hover:scale-[1.02] active:scale-95 hover:bg-cyan-500/10 shadow-[0_0_30px_rgba(0,242,255,0.05)]",
+                isInitializing && "opacity-30 grayscale"
+              )}
+            >
+              CREATE ROOM
+            </button>
+            
+            <button
+              onClick={() => {
+                if (!isInitializing) {
+                  if (localStorage.getItem('vibe_vault_user')) {
+                    navigate('/join-room');
+                  } else {
+                    navigate('/onboarding', { state: { next: '/join-room' } });
+                  }
+                }
+              }}
+              disabled={isInitializing}
+              className={cn(
+                "flex-1 h-16 border border-magenta-500/30 text-magenta-400 hover:border-magenta-500 bg-magenta-500/5 rounded-2xl font-black text-xs uppercase tracking-[0.2em]",
+                "transition-all duration-500 hover:scale-[1.02] active:scale-95 hover:bg-magenta-500/10 shadow-[0_0_30px_rgba(255,0,234,0.05)]",
+                isInitializing && "opacity-30 grayscale"
+              )}
+            >
+              JOIN ROOM
+            </button>
+          </div>
 
           <div className="flex gap-12 pt-4 pb-[env(safe-area-inset-bottom)]">
             {[

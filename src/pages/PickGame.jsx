@@ -2,6 +2,8 @@ import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useSession } from '../context/SessionContext';
+import { updateRoomState } from '../lib/multiplayer';
+import { toast } from 'react-hot-toast';
 
 import { ArrowLeft, Target, Shield, Zap, Flame, Skull, Ghost, Heart } from 'lucide-react';
 import { cn } from '../lib/helpers';
@@ -23,71 +25,85 @@ const games = [
     title: 'NHIE_SYNC',
     desc: 'Expose the hidden data.',
     emoji: '🍻',
-    icon: <Shield className="w-8 h-8 text-amber-400" />,
-    color: 'from-amber-600/20 to-orange-600/20',
-    border: 'border-amber-500/30',
-    chaos: '7.2',
+    icon: <Shield className="w-8 h-8 text-indigo-400" />,
+    color: 'from-indigo-600/20 to-violet-600/20',
+    border: 'border-indigo-500/30',
+    chaos: '6.2',
     intensity: 'LOW'
   },
   {
     id: 'would_you_rather',
-    title: 'WYR_LOGIC',
-    desc: 'Tough binary choices.',
+    title: 'WYR_LINK',
+    desc: 'Binary choice operations.',
     emoji: '🤔',
-    icon: <Zap className="w-8 h-8 text-indigo-400" />,
-    color: 'from-indigo-600/20 to-purple-600/20',
-    border: 'border-indigo-500/30',
-    chaos: '6.8',
+    icon: <Zap className="w-8 h-8 text-magenta-400" />,
+    color: 'from-magenta-600/20 to-purple-600/20',
+    border: 'border-magenta-500/30',
+    chaos: '4.8',
     intensity: 'LOW'
   },
   {
     id: 'roast_roulette',
     title: 'ROAST_CMD',
-    desc: 'Friendly fire enabled.',
+    desc: 'Targeted verbal damage.',
     emoji: '🔥',
-    icon: <Flame className="w-8 h-8 text-magenta-400" />,
-    color: 'from-magenta-600/20 to-pink-600/20',
-    border: 'border-magenta-500/30',
-    chaos: '9.8',
-    intensity: 'CRITICAL'
-  },
-  {
-    id: 'confession_box',
-    title: 'CONFESS_VAULT',
-    desc: 'Deep level decryption.',
-    emoji: '💜',
-    icon: <Heart className="w-8 h-8 text-red-400" />,
-    color: 'from-red-600/20 to-rose-600/20',
+    icon: <Flame className="w-8 h-8 text-red-500" />,
+    color: 'from-red-600/20 to-orange-600/20',
     border: 'border-red-500/30',
-    chaos: '9.2',
+    chaos: '9.8',
     intensity: 'HIGH'
   },
   {
+    id: 'confession_box',
+    title: 'CONFESS_SYS',
+    desc: 'Data leak operations.',
+    emoji: '🤫',
+    icon: <Ghost className="w-8 h-8 text-violet-400" />,
+    color: 'from-violet-600/20 to-purple-900/20',
+    border: 'border-violet-500/30',
+    chaos: '7.5',
+    intensity: 'MEDIUM'
+  },
+  {
     id: 'most_likely_to',
-    title: 'CALLOUT_PRTC',
-    desc: 'Group identification.',
-    emoji: '👆',
-    icon: <Ghost className="w-8 h-8 text-white/40" />,
-    color: 'from-white/5 to-white/5',
-    border: 'border-white/10',
+    title: 'VOTE_PROTO',
+    desc: 'Entity behavior prediction.',
+    emoji: '👑',
+    icon: <Heart className="w-8 h-8 text-emerald-400" />,
+    color: 'from-emerald-600/20 to-green-600/20',
+    border: 'border-emerald-500/30',
     chaos: '5.5',
     intensity: 'LOW'
   }
 ];
 
-const PickGame = () => {
+function PickGame() {
   const navigate = useNavigate();
   const location = useLocation();
   const { session, setSession } = useSession();
   const fromOnline = location.state?.fromOnline;
 
-  const handleSelect = (gameId) => {
+  const handleSelect = async (gameId) => {
     setSession(prev => ({
       ...prev,
       playlist: [gameId],
       rounds_per_game: 5
     }));
-    navigate('/setup', { state: { from: 'pick' } });
+
+    if (fromOnline && session?.id) {
+      try {
+        await updateRoomState(session.id, {
+          playlist: [gameId],
+          rounds_per_game: 5,
+          status: 'playing'
+        });
+        navigate('/session');
+      } catch (err) {
+        toast.error('Failed to update room');
+      }
+    } else {
+      navigate('/setup', { state: { from: 'pick' } });
+    }
   };
 
   return (
